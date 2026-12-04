@@ -13,7 +13,7 @@ open Finset
 
 variable {A V : Type*} [Fintype A] [DecidableEq A]
 
-private noncomputable def coordinate (r : ℝ) (m : Bool) :=
+noncomputable def coordinate (r : ℝ) (m : Bool) :=
   if m then 1 - Real.exp (-r) else Real.exp (-r)
 
 /-- Real mass of an outcome of the independent Bernoulli marks. -/
@@ -109,7 +109,7 @@ section Physical
 
 variable {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
 
-private def incident (row : I → Finset J) (j : J) := univ.filter fun i => j ∈ row i
+def incident (row : I → Finset J) (j : J) := univ.filter fun i => j ∈ row i
 
 /-- A resource tests all its incident object marks, plus one private idle mark. -/
 def marksAt (row : I → Finset J) (j : J) : Finset (I ⊕ J) :=

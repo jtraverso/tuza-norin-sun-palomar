@@ -12,7 +12,7 @@ open scoped Sym2
 
 variable {L : ℕ} {V : Type*} [DecidableEq V]
 
-private def forwardPrice (E : Finset (Sym2 V)) (price : Sym2 V → ℕ) (q : ℕ)
+def forwardPrice (E : Finset (Sym2 V)) (price : Sym2 V → ℕ) (q : ℕ)
     (u v : Fin 3 × V × ZMod L) : Prop :=
   let e := s(u.2.1,v.2.1)
   let d := (v.2.2-u.2.2).val

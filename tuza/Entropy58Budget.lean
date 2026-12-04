@@ -11,7 +11,7 @@ open Finset Entropy93 Entropy59Successor WeakCutPartition
 
 set_option exponentiation.threshold 4000
 
-private noncomputable def freezeNat (n : ℕ) : ℕ :=
+noncomputable def freezeNat (n : ℕ) : ℕ :=
   Classical.choose (show ∃ v, v = n from ⟨n,rfl⟩)
 
 /-- Worst-case class count after i applications of the physical successor. -/

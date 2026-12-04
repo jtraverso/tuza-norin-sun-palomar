@@ -357,7 +357,7 @@ def endpoints {V : Type*} {L : ℕ} (t : Sites V L) :
     (Fin 3 × V × ZMod L) × (Fin 3 × V × ZMod L) :=
   (((ends t.1.1).1,t.2.1,t.1.2.1), ((ends t.1.1).2,t.2.2,t.1.2.2))
 
-private def role (i j : Fin 3) : Fin 3 := if i=1 then 0 else if j=2 then 1 else 2
+def role (i j : Fin 3) : Fin 3 := if i=1 then 0 else if j=2 then 1 else 2
 
 /-- Every forward pair of actual vertices occurs at exactly one site. -/
 def siteEquiv (V : Type*) (L : ℕ) : Sites V L ≃

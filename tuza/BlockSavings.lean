@@ -38,7 +38,7 @@ theorem marked_link (Q : Finset V)
 end Graph
 
 /-- The six actual extensions of the cut on the four new vertices. -/
-private def halves : Finset (Finset (Fin 4)) :=
+def halves : Finset (Finset (Fin 4)) :=
   {{0,1}, {0,2}, {0,3}, {1,2}, {1,3}, {2,3}}
 
 def inside (A S : Finset (Fin 4)) (side : Bool) : ℕ :=

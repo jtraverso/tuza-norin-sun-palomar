@@ -19,7 +19,7 @@ theorem order_guard : 1500000000000 ≤ twr 59 ∧ 10^6*2^41 ≤ twr 59 := by
   exact ⟨(by decide : 1500000000000 ≤ 2^600*2^369*1^3).trans h,
     (by decide : 10^6*2^41 ≤ 2^600*2^369*1^3).trans h⟩
 
-private def omitted (i j : Fin 3) : Fin 3 := if i=1 then 0 else if j=2 then 1 else 2
+def omitted (i j : Fin 3) : Fin 3 := if i=1 then 0 else if j=2 then 1 else 2
 
 /-- The starting partition refines precisely the part and the cyclic shift of
 each vertex. Its potential dominates the already bounded initial potential. -/
