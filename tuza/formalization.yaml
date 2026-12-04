@@ -32,6 +32,9 @@ automation:
       models: ["ChatGPT/Codex (OpenAI)"]
       framework: Codex
       tool_setup: "Lean proof development and comparison packaging under the author's direction."
+    - method: agent
+      models: ["Claude (Anthropic)"]
+      tool_setup: "Exploration and checking of mathematical arguments and assistance with manuscript preparation under the author’s direction."
 review:
   status: agent-reviewed
   reviewers: ["OpenAI Codex"]

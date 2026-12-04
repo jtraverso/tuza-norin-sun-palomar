@@ -701,7 +701,7 @@ The Lean development verifies the asymptotic theorem, the dense-cut argument at 
 | Corollary 2 | Written graph proof and rational certificates. Lean also checks the exact tower height, the packing price bound, the marked-edge estimate, the allocation lemma and the numerical entropy contradiction. The graph-level implication at this threshold remains to be formalized. |
 | Theorem 3 | Written reductions and exhaustive finite certificates. The Lean checks at order thirteen cover the cyclic seed, the star cut and the numerical transfer. |
 
-The external formal inputs are the Norin–Sun cut inequality, formalized by Lorenzo Luccioli and Aristotle [13], and the author's formalization of the Haxell–Rödl packing estimate [14]. Theorem 3 uses finite certificate readers. Lean additionally checks the cyclic seed, star cut and numerical transfer for order thirteen. The order-fourteen extension uses the written reductions and exhaustive certificates described in Section 6.
+The Lean proof uses the companion Norin–Sun development [24], which is included in the Tuza package. The package applies the cut inequality from that development through an adapter and imports the author's formalization of the Haxell–Rödl packing estimate [14]. Luccioli and Aristotle [13] produced a separate earlier formalization of the Norin–Sun inequality. Theorem 3 uses finite certificate readers. Lean additionally checks the cyclic seed, star cut and numerical transfer for order thirteen. The order-fourteen extension uses the written reductions and exhaustive certificates described in Section 6.
 
 ## Use of artificial intelligence and computational tools
 
@@ -759,3 +759,5 @@ The author remains responsible for the arguments, citations, code and presentati
 [22] J. D. Baron and J. Kahn. Tuza's conjecture is asymptotically tight for dense graphs. *Combinatorics, Probability and Computing* **25** (2016), 645–667. <https://doi.org/10.1017/S0963548316000067>.
 
 [23] T. S. Motzkin and E. G. Straus. Maxima for graphs and a new proof of a theorem of Turán. *Canadian Journal of Mathematics* **17** (1965), 533–540. <https://doi.org/10.4153/CJM-1965-053-6>.
+
+[24] J. P. Traverso Gianini. Norin–Sun triangle-independent sets and cuts. Palomar entry PALOMAR-2026-12-04-000042, version 1. <https://palomar-registry.org/entry?id=PALOMAR-2026-12-04-000042&version=1>.
