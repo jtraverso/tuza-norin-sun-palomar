@@ -10,7 +10,7 @@ public import Mathlib.Tactic.Ring
 
 namespace TuzaSplit.Entropy93
 
-private noncomputable def freeze (x : ℕ) : ℕ :=
+noncomputable def freeze (x : ℕ) : ℕ :=
   Classical.choose (show ∃ y, y = x from ⟨x,rfl⟩)
 
 private theorem freeze_eq (x : ℕ) : freeze x = x :=
@@ -85,7 +85,7 @@ theorem count_budget_of_seed (k : ℕ → ℕ) (seed G C rounds : ℕ)
     _ = twr ((i+seed)+1) := (twr_step _).symm
     _ ≤ _ := twr_mono (by omega)
 
-private noncomputable def seedExponent : ℕ := freeze (2 ^ 240)
+noncomputable def seedExponent : ℕ := freeze (2 ^ 240)
 private theorem seedExponent_def : seedExponent = 2 ^ 240 := freeze_eq _
 noncomputable def complexity : ℕ := freeze (2 ^ seedExponent)
 private theorem complexity_def : complexity = 2 ^ seedExponent := freeze_eq _

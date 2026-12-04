@@ -1,8 +1,47 @@
 module
 
-public import CutInfra
-public import Equality
-public section
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Tactic
+
+@[expose] public section
+namespace MarkedCut
+
+open Finset SimpleGraph
+open scoped Sym2
+
+variable {V : Type*}
+
+@[expose] def IndependentMarks (G S : SimpleGraph V) : Prop :=
+  S ≤ G ∧ ∀ ⦃u x y⦄, S.Adj u x → S.Adj u y → ¬ G.Adj x y
+
+variable [DecidableEq V] [Fintype V]
+
+@[expose] def graphIndependent (G : SimpleGraph V) [DecidableRel G.Adj] (T : Finset (Sym2 V)) : Prop :=
+  T ⊆ G.edgeFinset ∧
+  ∀ u v w : V, G.Adj u v → G.Adj v w → G.Adj u w →
+    ({s(u,v), s(v,w), s(u,w)} ∩ T).card ≤ 1
+
+@[expose] noncomputable def alphaOne (G : SimpleGraph V) [DecidableRel G.Adj] : ℕ := by
+  classical
+  exact (G.edgeFinset.powerset.filter (graphIndependent G)).sup Finset.card
+
+@[expose] noncomputable def bipCost (G : SimpleGraph V) [DecidableRel G.Adj] : ℕ :=
+  sInf (Finset.card '' {F : Finset (Sym2 V) | F ⊆ G.edgeFinset ∧
+      (G.deleteEdges (F : Set (Sym2 V))).IsBipartite})
+
+@[expose] def balancedJoin {U K : Type*} (block : U → K) : SimpleGraph (U × Bool) where
+  Adj x y := block x.1 ≠ block y.1 ∨ x.2 ≠ y.2
+  symm := ⟨fun _ _ h => h.elim (fun he => Or.inl he.symm) (fun he => Or.inr he.symm)⟩
+  loopless := ⟨fun _ h => h.elim (fun h' => h' rfl) (fun h' => h' rfl)⟩
+
+instance {U K : Type*} [DecidableEq K] (block : U → K) :
+    DecidableRel (balancedJoin block).Adj := fun x y =>
+  inferInstanceAs (Decidable (block x.1 ≠ block y.1 ∨ x.2 ≠ y.2))
+
+end MarkedCut
 
 namespace NorinSunMilestone
 

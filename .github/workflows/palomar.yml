@@ -14,7 +14,7 @@ jobs:
       repository: ${{ github.repository }}
       commit: ${{ github.sha }}
       pipeline_commit: 351a8fde2398f75215fc3e4ada37061d0ef4f151
-      request_id: ns261204pre1
+      request_id: ns261204pre2
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"project_path":"norin-sun","comparator_config_path":"norin-sun/comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
@@ -24,7 +24,7 @@ jobs:
       repository: ${{ github.repository }}
       commit: ${{ github.sha }}
       pipeline_commit: 351a8fde2398f75215fc3e4ada37061d0ef4f151
-      request_id: tz261204pre1
+      request_id: tz261204pre2
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"project_path":"tuza","comparator_config_path":"tuza/comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'

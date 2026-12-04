@@ -20,7 +20,7 @@ abbrev size (old : V → I) (i : I) := Fintype.card {v // old v = i}
 abbrev Blocks (old : V → I) (m : ℕ) := Σ i, Fin (size old i / m)
 abbrev Exceptions (old : V → I) (m : ℕ) := Σ i, Fin (size old i % m)
 
-private noncomputable def place (old : V → I) (m : ℕ) (i : I) :
+noncomputable def place (old : V → I) (m : ℕ) (i : I) :
     ((Fin (size old i / m) × Fin m) ⊕ Fin (size old i % m)) ≃ {v // old v = i} :=
   Fintype.equivOfCardEq (by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]

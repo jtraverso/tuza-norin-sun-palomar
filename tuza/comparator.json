@@ -12,5 +12,26 @@
     "Quot.sound",
     "Classical.choice"
   ],
-  "enable_nanoda": true
+  "enable_nanoda": true,
+  "definition_names": [
+    "TuzaSplit.SplitResidual.Edge",
+    "TuzaSplit.SplitResidual.cliqueEdges",
+    "TuzaSplit.SplitResidual.pure",
+    "TuzaSplit.SplitResidual.link",
+    "TuzaSplit.SplitResidual.IsPureTriangle",
+    "TuzaSplit.SplitResidual.baseEmbed",
+    "TuzaSplit.SplitResidual.hostTriangle",
+    "TuzaSplit.SplitResidual.IsTriangle",
+    "TuzaSplit.SplitResidual.Packing",
+    "TuzaSplit.SplitResidual.Covers",
+    "TuzaSplit.SplitResidual.internal",
+    "TuzaSplit.SplitResidual.PurePacking",
+    "TuzaSplit.SplitResidual.ResidualCut",
+    "TuzaSplit.Entropy58Budget.freezeNat",
+    "TuzaSplit.Entropy58Budget.classes",
+    "TuzaSplit.Entropy58Budget.cutoff",
+    "TuzaSplit.Entropy58Budget.cliqueCutoff",
+    "TuzaSplit.Entropy93.freeze",
+    "TuzaSplit.Entropy93.twr"
+  ]
 }

@@ -11,5 +11,12 @@
     "Quot.sound",
     "Classical.choice"
   ],
-  "enable_nanoda": true
+  "enable_nanoda": true,
+  "definition_names": [
+    "MarkedCut.IndependentMarks",
+    "MarkedCut.graphIndependent",
+    "MarkedCut.alphaOne",
+    "MarkedCut.bipCost",
+    "MarkedCut.balancedJoin"
+  ]
 }
