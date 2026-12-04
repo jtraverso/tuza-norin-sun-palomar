@@ -1,0 +1,43 @@
+version: "v0.4"
+project:
+  name: "Norin–Sun triangle-independent sets and cuts"
+  description: >-
+    An independent Lean proof of the Norin–Sun cut inequality, attainment for balanced bipartite joins, and an induced-component condition at equality.
+  authors: ["Juan Pablo Traverso Gianini"]
+  responsible_maintainers: ["Juan Pablo Traverso Gianini"]
+  license: Apache-2.0
+classification:
+  arxiv: [math.CO]
+  msc2020: ["05C35", "05C70"]
+sources:
+  - title: "Triangle-independent sets vs. cuts"
+    authors: ["Sergey Norin", "Yue Ru Sun"]
+    id: "arXiv:1602.04370"
+    type: preprint
+    location: "Theorem 4 and Section 2.3"
+    relationship: formalizes
+related_formalizations:
+  - id: "https://github.com/plby/lean-proofs/blob/cecc3fc4b7725db36692f0eca3c24712a481cfba/src/latest/ErdosProblems/Erdos621.lean"
+    relationship: other
+    note: "Earlier independent formalization by L. Luccioli and Aristotle."
+status:
+  scope: "The bound, attainment direction, and an induced-component condition at equality. The full converse is not included."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["ChatGPT/Codex (OpenAI)"]
+      framework: Codex
+      tool_setup: "Lean proof development and comparison packaging under the author's direction."
+review:
+  status: agent-reviewed
+  reviewers: ["OpenAI Codex"]
+  notes: "Compared the scope of the declarations with the sources."
+alignment:
+  namespace: NorinSunMilestone
+  statements:
+    - {source: "Theorem 4, inequality", lean: NorinSunMilestone.cut_bound, module: Challenge, status: proved}
+    - {source: "Theorem 4, attainment by balanced bipartite joins", lean: NorinSunMilestone.balanced_join_attains, module: Challenge, status: proved}
+    - {source: "Section 2.3, induced-component consequence", lean: NorinSunMilestone.marked_components_induced, module: Challenge, status: proved}

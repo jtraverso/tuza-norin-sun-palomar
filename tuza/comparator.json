@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "TuzaSplitMilestone.eventual_split",
+    "TuzaSplitMilestone.eventual_residual_cut",
+    "TuzaSplitMilestone.split_at_reference_cutoff",
+    "TuzaSplitMilestone.split_at_tower58"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

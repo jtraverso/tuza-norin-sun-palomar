@@ -1,0 +1,372 @@
+name = "tuza_milestone"
+version = "0.1.0"
+requiresModuleSystem = true
+defaultTargets = ["Challenge", "Solution"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "c55e6e786f49471c72fbddbec5415808896aec1e"
+
+[[lean_lib]]
+name = "AdaptiveHoleNumbers"
+
+[[lean_lib]]
+name = "AdaptiveHolePeel"
+
+[[lean_lib]]
+name = "AdaptiveHoleSurface"
+
+[[lean_lib]]
+name = "AdaptiveLowBand"
+
+[[lean_lib]]
+name = "AdaptiveSharpBand"
+
+[[lean_lib]]
+name = "BlockCutAssembly"
+
+[[lean_lib]]
+name = "BlockCutLift"
+
+[[lean_lib]]
+name = "BlockSavings"
+
+[[lean_lib]]
+name = "CappedPackingDual"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "CoreBand"
+
+[[lean_lib]]
+name = "CoreCutBudget"
+
+[[lean_lib]]
+name = "CoreExchange"
+
+[[lean_lib]]
+name = "CutInfra"
+
+[[lean_lib]]
+name = "CyclicPriceAuxiliary"
+
+[[lean_lib]]
+name = "CyclicPriceDiscretization"
+
+[[lean_lib]]
+name = "CyclicPriceOrders"
+
+[[lean_lib]]
+name = "CyclicPriceProjection"
+
+[[lean_lib]]
+name = "CyclicPriceRemoval"
+
+[[lean_lib]]
+name = "DenseBipartiteLeave"
+
+[[lean_lib]]
+name = "DenseCore"
+
+[[lean_lib]]
+name = "DenseCutFromExternal"
+
+[[lean_lib]]
+name = "Entropy58Budget"
+
+[[lean_lib]]
+name = "Entropy59AdjustedTags"
+
+[[lean_lib]]
+name = "Entropy59AuxCount"
+
+[[lean_lib]]
+name = "Entropy59BinaryMasks"
+
+[[lean_lib]]
+name = "Entropy59BinaryReduction"
+
+[[lean_lib]]
+name = "Entropy59Cells"
+
+[[lean_lib]]
+name = "Entropy59Charging"
+
+[[lean_lib]]
+name = "Entropy59CompressedGraph"
+
+[[lean_lib]]
+name = "Entropy59Exceptions"
+
+[[lean_lib]]
+name = "Entropy59FrameDensity"
+
+[[lean_lib]]
+name = "Entropy59Frames"
+
+[[lean_lib]]
+name = "Entropy59GlobalPotential"
+
+[[lean_lib]]
+name = "Entropy59HighCells"
+
+[[lean_lib]]
+name = "Entropy59HighClosure"
+
+[[lean_lib]]
+name = "Entropy59Join"
+
+[[lean_lib]]
+name = "Entropy59JointTests"
+
+[[lean_lib]]
+name = "Entropy59LayerFamily"
+
+[[lean_lib]]
+name = "Entropy59LiftSystem"
+
+[[lean_lib]]
+name = "Entropy59LocalCount"
+
+[[lean_lib]]
+name = "Entropy59LocalProduct"
+
+[[lean_lib]]
+name = "Entropy59PackingAlternative"
+
+[[lean_lib]]
+name = "Entropy59PackingLayer"
+
+[[lean_lib]]
+name = "Entropy59ParentCell"
+
+[[lean_lib]]
+name = "Entropy59PhysicalGain"
+
+[[lean_lib]]
+name = "Entropy59Process"
+
+[[lean_lib]]
+name = "Entropy59Pruning"
+
+[[lean_lib]]
+name = "Entropy59ReferenceCharge"
+
+[[lean_lib]]
+name = "Entropy59ReferenceLift"
+
+[[lean_lib]]
+name = "Entropy59Refinement"
+
+[[lean_lib]]
+name = "Entropy59ResidualAlternative"
+
+[[lean_lib]]
+name = "Entropy59SeedBounds"
+
+[[lean_lib]]
+name = "Entropy59Selection"
+
+[[lean_lib]]
+name = "Entropy59SparseProduct"
+
+[[lean_lib]]
+name = "Entropy59Start"
+
+[[lean_lib]]
+name = "Entropy59StepBudget"
+
+[[lean_lib]]
+name = "Entropy59Successor"
+
+[[lean_lib]]
+name = "Entropy59System"
+
+[[lean_lib]]
+name = "Entropy59TagAreas"
+
+[[lean_lib]]
+name = "Entropy59TripleGain"
+
+[[lean_lib]]
+name = "Entropy59TripleTransport"
+
+[[lean_lib]]
+name = "Entropy59UnpaidResidual"
+
+[[lean_lib]]
+name = "Entropy93Constants"
+
+[[lean_lib]]
+name = "Entropy93Layers"
+
+[[lean_lib]]
+name = "Entropy93Lift"
+
+[[lean_lib]]
+name = "Entropy93Prices"
+
+[[lean_lib]]
+name = "Entropy93Tower"
+
+[[lean_lib]]
+name = "EntropyBernoulliSurvival"
+
+[[lean_lib]]
+name = "EntropyCappedRounding"
+
+[[lean_lib]]
+name = "EntropyIsolatedSelection"
+
+[[lean_lib]]
+name = "EntropyIteratedRounding"
+
+[[lean_lib]]
+name = "EntropyLocalGain"
+
+[[lean_lib]]
+name = "EntropyPackingRound"
+
+[[lean_lib]]
+name = "EntropyPhysicalMoments"
+
+[[lean_lib]]
+name = "EntropyResidualRows"
+
+[[lean_lib]]
+name = "EntropyRoundingBudget"
+
+[[lean_lib]]
+name = "EntropyRoundingPrune"
+
+[[lean_lib]]
+name = "EntropySurvivalMoments"
+
+[[lean_lib]]
+name = "Equality"
+
+[[lean_lib]]
+name = "FiniteTwoPoint"
+
+[[lean_lib]]
+name = "FourVertex"
+
+[[lean_lib]]
+name = "FoxEqualChunks"
+
+[[lean_lib]]
+name = "FractionalPrices"
+
+[[lean_lib]]
+name = "HalfCut"
+
+[[lean_lib]]
+name = "HighBand"
+
+[[lean_lib]]
+name = "HighBandNumbers"
+
+[[lean_lib]]
+name = "K4Extraction"
+
+[[lean_lib]]
+name = "Konig"
+
+[[lean_lib]]
+name = "LargeCliqueBands"
+
+[[lean_lib]]
+name = "LargeSplit"
+
+[[lean_lib]]
+name = "LeanPool"
+
+[[lean_lib]]
+name = "MarkedCount"
+
+[[lean_lib]]
+name = "NorinSun"
+
+[[lean_lib]]
+name = "NorinSunAdapter"
+
+[[lean_lib]]
+name = "PackingLeave"
+
+[[lean_lib]]
+name = "PalomarGap"
+
+[[lean_lib]]
+name = "PalomarTrianglePackingSolution"
+
+[[lean_lib]]
+name = "PivotAverage"
+
+[[lean_lib]]
+name = "PivotBudget"
+
+[[lean_lib]]
+name = "PivotCut"
+
+[[lean_lib]]
+name = "PriceAveraging"
+
+[[lean_lib]]
+name = "PriceCleanup"
+
+[[lean_lib]]
+name = "ResidualGraph"
+
+[[lean_lib]]
+name = "ResidualPrices"
+
+[[lean_lib]]
+name = "SharpBlockPeel"
+
+[[lean_lib]]
+name = "SharpCoreComposition"
+
+[[lean_lib]]
+name = "SharpHighBand"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "SplitResidual"
+
+[[lean_lib]]
+name = "ThreeMomentCompression"
+
+[[lean_lib]]
+name = "TriangleFreeBipartite"
+
+[[lean_lib]]
+name = "TripartiteTwoPoints"
+
+[[lean_lib]]
+name = "TuzaSplit59"
+
+[[lean_lib]]
+name = "TuzaSplitEffectiveBand"
+
+[[lean_lib]]
+name = "TuzaSplitLarge"
+
+[[lean_lib]]
+name = "VertexReservations"
+
+[[lean_lib]]
+name = "WeakCutPartition"
+
+[[lean_lib]]
+name = "WeakTriangleCounting"
+
+[[lean_lib]]
+name = "WeakTripartitePartition"
+
+[[lean_lib]]
+name = "WeightedCore"

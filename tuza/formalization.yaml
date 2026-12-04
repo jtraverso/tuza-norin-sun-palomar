@@ -1,0 +1,45 @@
+version: "v0.4"
+project:
+  name: "Tuza's conjecture for split graphs with a sufficiently large clique part"
+  description: >-
+    For any split graph with a specified sufficiently large clique part, the triangle covering number is at most twice the packing number. The Lean package proves the eventual residual cut implication and the reference bound of tower height 58.
+  authors: ["Juan Pablo Traverso Gianini"]
+  responsible_maintainers: ["Juan Pablo Traverso Gianini"]
+  license: Apache-2.0
+classification:
+  arxiv: [math.CO]
+  msc2020: ["05C35", "05C70"]
+sources:
+  - title: "Tuza's conjecture for split graphs with a sufficiently large clique part"
+    authors: ["Juan Pablo Traverso Gianini"]
+    id: "https://github.com/jtraverso/tuza-norin-sun-palomar/blob/main/manuscript/tuza-split-draft.md"
+    type: preprint
+    location: "Research draft v0.4, Theorems 1 and 1a and Appendix A"
+    relationship: formalizes
+    author_endorsement: participated
+related_formalizations:
+  - id: "https://github.com/jtraverso/asymptotic-triangle-packing/tree/760e503972aad8ca9da7904ce72e5cce405f5991"
+    relationship: builds-on
+    note: "Pinned Haxell–Rödl formalization, Palomar entry PALOMAR-2026-10-15-000011 v2."
+status:
+  scope: "Theorems 1 and 1a and the Appendix A reference cutoff. The height-19 result and the order-14 certificates are outside the compared scope."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["ChatGPT/Codex (OpenAI)"]
+      framework: Codex
+      tool_setup: "Lean proof development and comparison packaging under the author's direction."
+review:
+  status: agent-reviewed
+  reviewers: ["OpenAI Codex"]
+  notes: "Compared the scope of the declarations with the sources."
+alignment:
+  namespace: TuzaSplitMilestone
+  statements:
+    - {source: "Theorem 1", lean: TuzaSplitMilestone.eventual_split, module: Challenge, status: proved}
+    - {source: "Theorem 1a", lean: TuzaSplitMilestone.eventual_residual_cut, module: Challenge, status: proved}
+    - {source: "Appendix A, reference cutoff", lean: TuzaSplitMilestone.split_at_reference_cutoff, module: Challenge, status: proved}
+    - {source: "Appendix A, tower estimate", lean: TuzaSplitMilestone.split_at_tower58, module: Challenge, status: proved}

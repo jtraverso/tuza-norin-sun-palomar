@@ -1,0 +1,39 @@
+name = "norin_sun_milestone"
+version = "0.1.0"
+requiresModuleSystem = true
+defaultTargets = ["Challenge", "Solution"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "c55e6e786f49471c72fbddbec5415808896aec1e"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "CutInfra"
+
+[[lean_lib]]
+name = "Equality"
+
+[[lean_lib]]
+name = "FourVertex"
+
+[[lean_lib]]
+name = "MarkedCount"
+
+[[lean_lib]]
+name = "NorinSun"
+
+[[lean_lib]]
+name = "PivotAverage"
+
+[[lean_lib]]
+name = "PivotBudget"
+
+[[lean_lib]]
+name = "PivotCut"
+
+[[lean_lib]]
+name = "Solution"
