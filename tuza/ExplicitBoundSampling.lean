@@ -134,8 +134,39 @@ theorem sampled_packing_restriction {E : Finset (Sym2 V)} (B : Finset V) (s q : 
   rw [hcard, (mem_powersetCard.mp hQ).2, mul_comm] at h
   exact h
 
+/-- Cross-multiplied comparison of the two uniform means, with the exact
+ratio `choose s 3 / choose q 3` for the survival of a packed triangle. -/
+theorem sampled_packing_choose_ratio {E : Finset (Sym2 V)} (B : Finset V) (s q : ℕ)
+    (hsq : s ≤ q) (maximum : Finset V → ℕ)
+    (witness : ∀ Q ∈ B.powersetCard q, ∃ P, BlockPacking E Q P ∧ P.card = maximum Q)
+    (bounds : ∀ U ∈ B.powersetCard s, ∀ P, BlockPacking E U P → P.card ≤ maximum U) :
+    B.card.choose s * s.choose 3 * (∑ Q ∈ B.powersetCard q, maximum Q) ≤
+      B.card.choose q * q.choose 3 * (∑ U ∈ B.powersetCard s, maximum U) := by
+  by_cases hs : 3 ≤ s
+  · have hq : 0 < q.choose s := Nat.choose_pos hsq
+    apply Nat.le_of_mul_le_mul_left (c := q.choose s) _ hq
+    have h := Nat.mul_le_mul_left (B.card.choose s * q.choose 3)
+      (sampled_packing_restriction (E := E) B s q hs hsq maximum witness bounds)
+    calc
+      _ = B.card.choose s * (q.choose s * s.choose 3) *
+          (∑ Q ∈ B.powersetCard q, maximum Q) := by ac_rfl
+      _ = (B.card.choose s * q.choose 3) *
+          ((q - 3).choose (s - 3) * ∑ Q ∈ B.powersetCard q, maximum Q) := by
+        rw [Nat.choose_mul (n := q) (k := s) hs]
+        ac_rfl
+      _ ≤ (B.card.choose s * q.choose 3) *
+          ((B.card - s).choose (q - s) * ∑ U ∈ B.powersetCard s, maximum U) := h
+      _ = (B.card.choose s * (B.card - s).choose (q - s)) * q.choose 3 *
+          (∑ U ∈ B.powersetCard s, maximum U) := by ac_rfl
+      _ = _ := by
+        rw [← Nat.choose_mul (n := B.card) (k := q) hsq]
+        ac_rfl
+  · rw [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hs), mul_zero, zero_mul]
+    exact Nat.zero_le _
+
 #print axioms combine_block_packings
 #print axioms block_restriction_sum
 #print axioms sampled_packing_restriction
+#print axioms sampled_packing_choose_ratio
 
 end TuzaSplit.ExplicitBound
