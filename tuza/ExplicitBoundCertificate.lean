@@ -44,6 +44,42 @@ theorem affine_certificate_contradiction {H V : Type*} [Fintype H] [Fintype V]
       _ ≤ _ := Finset.sum_le_sum fun h _ => mul_le_mul_of_nonneg_left (htype h) (hμ h)
   exact (not_le_of_gt hε) (hpositive.trans hexpectation)
 
+/-- Two independent extensions of fixed roots give a nonpositive
+expectation for the negative product of the corresponding flag values. -/
+theorem negative_conditional_square {R X : Type*} [Fintype R] [Fintype X]
+    (root : R → ℝ) (weight : X → ℝ) (flag : R → X → ℝ)
+    (hroot : ∀ r, 0 ≤ root r) :
+    (∑ r, root r * (∑ x, ∑ y,
+      -(weight x * flag r x) * (weight y * flag r y))) ≤ 0 := by
+  have hprod (r : R) : (∑ x, ∑ y,
+      -(weight x * flag r x) * (weight y * flag r y)) =
+      - (∑ x, weight x * flag r x) ^ 2 := by
+    simp only [← Finset.mul_sum, ← Finset.sum_mul, Finset.sum_neg_distrib]
+    ring
+  refine Finset.sum_nonpos fun r _ => ?_
+  rw [hprod]
+  exact mul_nonpos_of_nonneg_of_nonpos (hroot r) (neg_nonpos.mpr (sq_nonneg _))
+
+/-- Nonnegative certificate multipliers preserve the sign of each row's
+expectation. The normalization can be applied after this inequality. -/
+theorem weighted_rows_nonpos {H J : Type*} [Fintype H] [Fintype J]
+    (μ : H → ℝ) (weight : J → ℝ) (row : J → H → ℝ)
+    (hw : ∀ j, 0 ≤ weight j) (hrows : ∀ j, (∑ h, μ h * row j h) ≤ 0) :
+    (∑ h, μ h * (∑ j, weight j * row j h)) ≤ 0 := by
+  calc
+    _ = ∑ j, weight j * (∑ h, μ h * row j h) := by
+      simp only [Finset.mul_sum]
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro j _
+      apply Finset.sum_congr rfl
+      intro h _
+      ring
+    _ ≤ 0 := Finset.sum_nonpos fun j _ => mul_nonpos_of_nonneg_of_nonpos (hw j) (hrows j)
+
 end TuzaSplit.ExplicitBound
 
 #print axioms TuzaSplit.ExplicitBound.affine_certificate_contradiction
+#print axioms TuzaSplit.ExplicitBound.negative_conditional_square
+#print axioms TuzaSplit.ExplicitBound.weighted_rows_nonpos
+
