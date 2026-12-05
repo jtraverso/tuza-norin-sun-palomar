@@ -142,10 +142,48 @@ theorem final_band_table_contradiction {D : Type*} [Fintype D]
       _ ≤ _ := Finset.sum_le_sum fun t _ => mul_le_mul_of_nonneg_left (hpoint t) (hμ t)
   exact (not_le_of_gt (by positivity : 0 < 1/(d : ℝ))) (hpositive.trans hexpect)
 
+/-- Independently checked integer chunks imply the contradiction for the
+original affine coefficients, using the downward coefficient rounding. -/
+theorem final_band_chunks_contradiction {D : Type*} [Fintype D]
+    (i : Fin 5) (y x s : ℝ) (a b c : D → ℤ) (A B C μ : D → ℝ)
+    (chunks : List (List (ℤ × ℤ × ℤ)))
+    (checked : ∀ chunk ∈ chunks,
+      affineTableCheck (finalBandIntegerGeometry i).1 chunk (finalBandIntegerGeometry i).2 = true)
+    (hl : (finalBandEndpoint i.castSucc : ℝ) ≤ y)
+    (hu : y ≤ (finalBandEndpoint i.succ : ℝ)) (hx : 0 ≤ x) (htop : x ≤ 1/3312)
+    (hrows : ∀ t, (a t, b t, c t) ∈ chunks.flatten)
+    (hs : 0 < s) (hμ : ∀ t, 0 ≤ μ t) (hmass : ∑ t, μ t = 1)
+    (ha : ∀ t, (a t : ℝ) ≤ s * A t) (hb : ∀ t, (b t : ℝ) ≤ s * B t)
+    (hc : ∀ t, (c t : ℝ) ≤ s * C t)
+    (hexpect : (∑ t, μ t * (A t+B t*y+C t*(2*(1655/6624+y+x)))) ≤ 0) : False := by
+  have hd : 0 < (finalBandIntegerGeometry i).1 := by
+    fin_cases i <;> decide
+  apply final_band_table_contradiction i y x (finalBandIntegerGeometry i).1 a b c μ
+    chunks.flatten (finalBandIntegerGeometry i).2 (affineTableCheck_flatten hd chunks checked)
+    hl hu hx htop hrows (final_band_encoded_corners i) hμ hmass
+  have hy : 0 ≤ y := by
+    have hlo : 0 ≤ (finalBandEndpoint i.castSucc : ℝ) := by
+      fin_cases i <;> norm_num [finalBandEndpoint]
+    exact hlo.trans hl
+  have hp : 0 ≤ 2*(1655/6624+y+x) := by positivity
+  calc
+    _ ≤ ∑ t, μ t * (s * (A t+B t*y+C t*(2*(1655/6624+y+x)))) := by
+      apply Finset.sum_le_sum
+      intro t _
+      have ht := (div_le_iff₀ hs).mp
+        (scaled_affine_lower s (A t) (B t) (C t) (a t) (b t) (c t) y _
+          hs hy hp (ha t) (hb t) (hc t))
+      simpa only [mul_comm s] using mul_le_mul_of_nonneg_left ht (hμ t)
+    _ = s * ∑ t, μ t * (A t+B t*y+C t*(2*(1655/6624+y+x))) := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun t _ => by ring
+    _ ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hs.le hexpect
+
 #print axioms final_band_coverage
 #print axioms final_band_encoded_corners
 #print axioms final_window_floor_zero
 #print axioms final_band_affine_lower
 #print axioms final_band_table_contradiction
+#print axioms final_band_chunks_contradiction
 
 end TuzaSplit.ExplicitBound
