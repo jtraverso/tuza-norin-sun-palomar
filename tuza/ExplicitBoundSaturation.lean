@@ -12,7 +12,7 @@ open scoped Sym2
 variable {K : Type*} [DecidableEq K]
 
 /-- A graph and a maximum packing witnessing failure of the residual implication. -/
-def ResidualFailure [Fintype K] (E : Finset (Sym2 K)) (Q : Finset (Finset (Sym2 K))) : Prop :=
+@[expose] def ResidualFailure [Fintype K] (E : Finset (Sym2 K)) (Q : Finset (Finset (Sym2 K))) : Prop :=
   E ⊆ cliqueEdges ∧ PurePacking E Q ∧
   (∀ P, PurePacking E P → P.card ≤ Q.card) ∧
   (cliqueEdges : Finset (Sym2 K)).card + 2 * Q.card + 1 ≤ 2 * E.card ∧

@@ -249,6 +249,21 @@ name = "EntropySurvivalMoments"
 name = "Equality"
 
 [[lean_lib]]
+name = "ExplicitBoundCertificate"
+
+[[lean_lib]]
+name = "ExplicitBoundExtension"
+
+[[lean_lib]]
+name = "ExplicitBoundFrontier"
+
+[[lean_lib]]
+name = "ExplicitBoundSaturation"
+
+[[lean_lib]]
+name = "ExplicitBoundTransfer"
+
+[[lean_lib]]
 name = "FiniteTwoPoint"
 
 [[lean_lib]]
@@ -370,3 +385,4 @@ name = "WeakTripartitePartition"
 
 [[lean_lib]]
 name = "WeightedCore"
+
