@@ -28,7 +28,8 @@ theorem max_failure_insert [Fintype K] {E : Finset (Sym2 K)} {Q : Finset (Finset
     (hQ : ResidualFailure E Q)
     (hmax : ∀ (F : Finset (Sym2 K)) P, ResidualFailure F P → F.card ≤ E.card)
     {a : Sym2 K} (hacl : a ∈ (cliqueEdges : Finset (Sym2 K))) (ha : a ∉ E) :
-    ∃ P, PurePacking (insert a E) P ∧ P.card = Q.card + 1 ∧ ∃ T ∈ P, a ∈ T := by
+    ∃ P, PurePacking (insert a E) P ∧ P.card = Q.card + 1 ∧
+      (∀ Z, PurePacking (insert a E) Z → Z.card ≤ P.card) ∧ ∃ T ∈ P, a ∈ T := by
   obtain ⟨P, hP, hpmax⟩ := pure_maximum_exists (insert a E)
   obtain ⟨hcl, hpack, hqmax, he, hcut⟩ := hQ
   have hins : E ⊆ insert a E := subset_insert _ _
@@ -61,7 +62,7 @@ theorem max_failure_insert [Fintype K] {E : Finset (Sym2 K)} {Q : Finset (Finset
     exact disjoint_left.mp hdis haU haT
   have hq := hqmax _ herase
   have hsize := card_erase_of_mem hT
-  exact ⟨P, hP, by omega, T, hT, haT⟩
+  exact ⟨P, hP, by omega, hpmax, T, hT, haT⟩
 
 /-- Every missing pair in an edge-maximal residual failure has a common neighbor. -/
 theorem max_failure_common_neighbor [Fintype K]
@@ -72,7 +73,7 @@ theorem max_failure_common_neighbor [Fintype K]
     ∃ w, s(u,w) ∈ E ∧ s(v,w) ∈ E := by
   have hcl : s(u,v) ∈ (cliqueEdges : Finset (Sym2 K)) := by
     simp [cliqueEdges, huv]
-  obtain ⟨P, hP, _, T, hT, ha⟩ := max_failure_insert hQ hmax hcl huvE
+  obtain ⟨P, hP, _, _, T, hT, ha⟩ := max_failure_insert hQ hmax hcl huvE
   obtain ⟨hsub, x, y, z, hxy, hxz, hyz, rfl⟩ := hP.1 T hT
   have hcase :
       (u = x ∧ v = y) ∨ (u = y ∧ v = x) ∨
@@ -98,8 +99,42 @@ theorem max_failure_common_neighbor [Fintype K]
     | refine ⟨x, hrest mem_zx ?_, hrest mem_yx ?_⟩
   all_goals simp [hxy, hxy.symm, hxz, hxz.symm, hyz, hyz.symm]
 
+/-- After inserting a missing edge, the cut condition must hold. Its density
+hypothesis still holds because both edge count and packing size rise by one. -/
+theorem max_failure_insert_cut [Fintype K]
+    {E : Finset (Sym2 K)} {Q : Finset (Finset (Sym2 K))}
+    (hQ : ResidualFailure E Q)
+    (hmax : ∀ (F : Finset (Sym2 K)) P, ResidualFailure F P → F.card ≤ E.card)
+    {a : Sym2 K} (hacl : a ∈ (cliqueEdges : Finset (Sym2 K))) (ha : a ∉ E) :
+    ∃ cut, (internal (insert a E) cut).card ≤ 2 * Q.card + 2 := by
+  obtain ⟨P, hP, hsize, hpmax, _⟩ := max_failure_insert hQ hmax hacl ha
+  have hcard : (insert a E).card = E.card + 1 := card_insert_of_notMem ha
+  obtain ⟨hE, _, _, hexcess, _⟩ := hQ
+  by_contra! hcut
+  have hnew : ResidualFailure (insert a E) P := by
+    refine ⟨insert_subset hacl hE, hP, hpmax, by omega, fun cut => ?_⟩
+    have h := hcut cut
+    omega
+  have h := hmax _ _ hnew
+  omega
+
+/-- An edge-maximal residual failure with a missing edge has minimum internal
+cut size between `2 * Q.card + 1` and `2 * Q.card + 2`. -/
+theorem max_failure_cut_gap [Fintype K]
+    {E : Finset (Sym2 K)} {Q : Finset (Finset (Sym2 K))}
+    (hQ : ResidualFailure E Q)
+    (hmax : ∀ (F : Finset (Sym2 K)) P, ResidualFailure F P → F.card ≤ E.card)
+    {a : Sym2 K} (hacl : a ∈ (cliqueEdges : Finset (Sym2 K))) (ha : a ∉ E) :
+    ∃ cut, (internal E cut).card ≤ 2 * Q.card + 2 := by
+  obtain ⟨cut, hcut⟩ := max_failure_insert_cut hQ hmax hacl ha
+  have hsub : internal E cut ⊆ internal (insert a E) cut :=
+    filter_subset_filter _ (subset_insert _ _)
+  exact ⟨cut, (card_le_card hsub).trans hcut⟩
+
 #print axioms max_failure_insert
 #print axioms max_failure_common_neighbor
+#print axioms max_failure_insert_cut
+#print axioms max_failure_cut_gap
 
 end TuzaSplit.ExplicitBound
 

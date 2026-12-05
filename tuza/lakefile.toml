@@ -249,6 +249,9 @@ name = "EntropySurvivalMoments"
 name = "Equality"
 
 [[lean_lib]]
+name = "ExplicitBoundCatalogue"
+
+[[lean_lib]]
 name = "ExplicitBoundCertificate"
 
 [[lean_lib]]
