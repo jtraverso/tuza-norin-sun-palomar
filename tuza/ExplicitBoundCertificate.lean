@@ -77,9 +77,54 @@ theorem weighted_rows_nonpos {H J : Type*} [Fintype H] [Fintype J]
       ring
     _ ≤ 0 := Finset.sum_nonpos fun j _ => mul_nonpos_of_nonneg_of_nonpos (hw j) (hrows j)
 
+/-- After scaling all rows to integer coefficients, the corner coordinates
+are given by pairs of numerators with the same positive denominator. -/
+def affineTableCheck (denominator : ℕ) (rows : List (ℤ × ℤ × ℤ))
+    (corners : List (ℤ × ℤ)) : Bool :=
+  decide (0 < denominator) && rows.all fun (a,b,c) =>
+    corners.all fun (x,y) => decide (1 ≤ a * (denominator : ℤ) + b*x + c*y)
+
+theorem affine_table_margin {d : ℕ} {rows : List (ℤ × ℤ × ℤ)}
+    {corners : List (ℤ × ℤ)} (checked : affineTableCheck d rows corners = true)
+    {a b c x y : ℤ} (hr : (a,b,c) ∈ rows) (hv : (x,y) ∈ corners) :
+    (0 : ℝ) < d ∧ 1/(d : ℝ) ≤ (a : ℝ) + b*(x/(d : ℝ)) + c*(y/(d : ℝ)) := by
+  simp only [affineTableCheck, Bool.and_eq_true, decide_eq_true_eq] at checked
+  have hd : (0 : ℝ) < d := by exact_mod_cast checked.1
+  have h : 1 ≤ a * (d : ℤ) + b*x + c*y :=
+    of_decide_eq_true ((List.all_eq_true.mp ((List.all_eq_true.mp checked.2) _ hr)) _ hv)
+  have hn : (1 : ℝ) ≤ (a : ℝ)*d + (b : ℝ)*x + (c : ℝ)*y := by exact_mod_cast h
+  refine ⟨hd, ?_⟩
+  have heq : (a : ℝ) + b*(x/(d : ℝ)) + c*(y/(d : ℝ)) =
+      ((a : ℝ)*d + (b : ℝ)*x + (c : ℝ)*y) / (d : ℝ) := by
+    field_simp
+  rw [heq]
+  exact div_le_div_of_nonneg_right hn hd.le
+
+/-- Connect a checked integer table to the finite expectation argument. -/
+theorem integer_table_contradiction {H V : Type*} [Fintype H] [Fintype V]
+    (d : ℕ) (a b c : H → ℤ) (x y : V → ℤ) (μ : H → ℝ) (w : V → ℝ)
+    (rows : List (ℤ × ℤ × ℤ)) (corners : List (ℤ × ℤ))
+    (checked : affineTableCheck d rows corners = true)
+    (hr : ∀ h, (a h,b h,c h) ∈ rows) (hv : ∀ v, (x v,y v) ∈ corners)
+    (hμ : ∀ h, 0 ≤ μ h) (hμsum : ∑ h, μ h = 1)
+    (hw : ∀ v, 0 ≤ w v) (hwsum : ∑ v, w v = 1)
+    (hexpectation : (∑ h, μ h * ((a h : ℝ) +
+      (b h : ℝ) * (∑ v, w v * ((x v : ℝ)/(d : ℝ))) +
+      (c h : ℝ) * (∑ v, w v * ((y v : ℝ)/(d : ℝ))))) ≤ 0) : False := by
+  have hd : 0 < d := by
+    have h := checked
+    simp only [affineTableCheck, Bool.and_eq_true, decide_eq_true_eq] at h
+    exact h.1
+  apply affine_certificate_contradiction (fun h => (a h : ℝ)) (fun h => (b h : ℝ))
+    (fun h => (c h : ℝ)) μ w (fun v => (x v : ℝ)/d) (fun v => (y v : ℝ)/d)
+    (1/(d : ℝ)) (by positivity) hμ hμsum hw hwsum ?_ hexpectation
+  intro h v
+  exact (affine_table_margin checked (hr h) (hv v)).2
+
 end TuzaSplit.ExplicitBound
 
 #print axioms TuzaSplit.ExplicitBound.affine_certificate_contradiction
 #print axioms TuzaSplit.ExplicitBound.negative_conditional_square
 #print axioms TuzaSplit.ExplicitBound.weighted_rows_nonpos
+#print axioms TuzaSplit.ExplicitBound.integer_table_contradiction
 
