@@ -31,6 +31,39 @@ theorem affine_rectangle_lower (lo hi floor roof y x a b c ε : ℝ)
 def finalBandEndpoint : Fin 6 → ℚ :=
   ![17/250, 3/40, 39/500, 81/1000, 33/400, 114743/1377800]
 
+/-- Common coordinate denominators and integer vertices used by the final tables. -/
+def finalBandIntegerGeometry (i : Fin 5) : ℕ × List (ℤ × ℤ) :=
+  ![(414000, [(28152,263179),(28152,263429),(31050,268975),(31050,269225)]),
+    (414000, [(31050,268975),(31050,269225),(32292,271459),(32292,271709)]),
+    (414000, [(32292,271459),(32292,271709),(33534,273943),(33534,274193)]),
+    (414000, [(33534,273943),(33534,274193),(34155,275185),(34155,275435)]),
+    (570409200, [(47058759,379149893),(47058759,379494343),
+      (47503602,380039579),(47503602,380384029)])] i
+
+/-- Exact agreement between the integer table vertices and the four corners
+of each analytic band. -/
+theorem final_band_encoded_corners (i : Fin 5) (v w : ℝ)
+    (hv : v = (finalBandEndpoint i.castSucc : ℝ) ∨ v = (finalBandEndpoint i.succ : ℝ))
+    (hw : w = 0 ∨ w = 1/3312) :
+    ∃ j k : ℤ, (j,k) ∈ (finalBandIntegerGeometry i).2 ∧
+      v = (j : ℝ)/(finalBandIntegerGeometry i).1 ∧
+      2*(1655/6624+v+w) = (k : ℝ)/(finalBandIntegerGeometry i).1 := by
+  have witness (right top : Bool) :
+      let v' := finalBandEndpoint (if right then i.succ else i.castSucc)
+      let w' : ℚ := if top then 1/3312 else 0
+      ∃ j k : ℤ, (j,k) ∈ (finalBandIntegerGeometry i).2 ∧
+        (v' : ℝ) = (j : ℝ)/(finalBandIntegerGeometry i).1 ∧
+        2*(1655/6624+(v' : ℝ)+(w' : ℝ)) = (k : ℝ)/(finalBandIntegerGeometry i).1 := by
+    let pair := (finalBandIntegerGeometry i).2.getD (2 * right.toNat + top.toNat) (0,0)
+    refine ⟨pair.1,pair.2,?_⟩
+    fin_cases i <;> cases right <;> cases top <;>
+      norm_num [pair, finalBandIntegerGeometry, finalBandEndpoint, List.getD]
+  rcases hv with rfl | rfl <;> rcases hw with rfl | rfl
+  · simpa using witness false false
+  · simpa using witness false true
+  · simpa using witness true false
+  · simpa using witness true true
+
 /-- The last eight orders use these five closed bands above `17/250`. -/
 theorem final_band_coverage (y : ℝ) (hl : 17/250 ≤ y) (hu : y ≤ 114743/1377800) :
     ∃ i : Fin 5, (finalBandEndpoint i.castSucc : ℝ) ≤ y ∧
@@ -110,6 +143,7 @@ theorem final_band_table_contradiction {D : Type*} [Fintype D]
   exact (not_le_of_gt (by positivity : 0 < 1/(d : ℝ))) (hpositive.trans hexpect)
 
 #print axioms final_band_coverage
+#print axioms final_band_encoded_corners
 #print axioms final_window_floor_zero
 #print axioms final_band_affine_lower
 #print axioms final_band_table_contradiction
