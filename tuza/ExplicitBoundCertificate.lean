@@ -61,6 +61,59 @@ theorem negative_conditional_square {R X : Type*} [Fintype R] [Fintype X]
   rw [hprod]
   exact mul_nonpos_of_nonneg_of_nonpos (hroot r) (neg_nonpos.mpr (sq_nonneg _))
 
+/-- The product of two independent observations evaluates the quadratic
+term of the mean. The two observations may have the same value. -/
+theorem quadratic_expectation {X : Type*} [Fintype X]
+    (w s : X → ℝ) (a : ℝ) (hw : ∑ x, w x = 1) :
+    (∑ x, ∑ y, w x * w y * ((s x+s y)/2+a*s x*s y)) =
+      (∑ x, w x*s x) + a*(∑ x, w x*s x)^2 := by
+  let m := ∑ x, w x*s x
+  calc
+    _ = ∑ x, ((w x*s x)/2 + (w x/2+a*w x*s x)*m) := by
+      apply Finset.sum_congr rfl
+      intro x _
+      calc
+        _ = ∑ y, (((w x*s x)/2)*w y + (w x/2+a*w x*s x)*(w y*s y)) := by
+          apply Finset.sum_congr rfl
+          intro y _
+          ring
+        _ = _ := by
+          rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hw, mul_one]
+    _ = ∑ x, ((w x*s x)*(1/2+a*m) + w x*(m/2)) := by
+      apply Finset.sum_congr rfl
+      intro x _
+      ring
+    _ = _ := by
+      rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul, hw, one_mul]
+      change m * (1/2+a*m) + m/2 = m + a*m^2
+      ring
+
+/-- Normalize a bound on the sum over physical edges by sampling
+ordered vertex labels, using the rational upper bound for the angle constant. -/
+theorem normalized_cut_inequality (n N e b r F π : ℝ)
+    (hn : 0 < n) (hN : n ≤ N) (hπ : 0 ≤ π) (hupper : π ≤ 22/7)
+    (hcounter : 2*r+1 ≤ b) (hrandom : b ≤ e/2)
+    (hplane : π*(b-e/2) ≤ n^2*F/2) :
+    8*(r/n^2) - 2*e/n^2 + 4/N^2 - (7/11)*F ≤ 0 := by
+  have hs : 2*r+1-e/2 ≤ 0 := by linarith
+  have hleft : (22/7 : ℝ)*(2*r+1-e/2) ≤ π*(2*r+1-e/2) :=
+    mul_le_mul_of_nonpos_right hupper hs
+  have hmiddle : π*(2*r+1-e/2) ≤ π*(b-e/2) :=
+    mul_le_mul_of_nonneg_left (sub_le_sub_right hcounter _) hπ
+  have he : (22/7 : ℝ)*(2*r+1-e/2) ≤ n^2*F/2 :=
+    hleft.trans (hmiddle.trans hplane)
+  have hratio : (22/7 : ℝ)*(2*r+1-e/2)/n^2 ≤ F/2 := by
+    apply (div_le_iff₀ (pow_pos hn 2)).2
+    linarith only [he, show F/2*n^2 = n^2*F/2 by ring]
+  have hmono : (4 : ℝ)/N^2 ≤ 4/n^2 :=
+    div_le_div_of_nonneg_left (by norm_num) (pow_pos hn 2) (by gcongr)
+  have hrewrite : (22/7 : ℝ)*(2*r+1-e/2)/n^2 =
+      (11/14)*(8*(r/n^2)-2*e/n^2+4/n^2) := by
+    field_simp
+    ring
+  rw [hrewrite] at hratio
+  linarith only [hratio, hmono]
+
 /-- Nonnegative certificate multipliers preserve the sign of each row's
 expectation. The normalization can be applied after this inequality. -/
 theorem weighted_rows_nonpos {H J : Type*} [Fintype H] [Fintype J]
@@ -132,6 +185,8 @@ end TuzaSplit.ExplicitBound
 
 #print axioms TuzaSplit.ExplicitBound.affine_certificate_contradiction
 #print axioms TuzaSplit.ExplicitBound.negative_conditional_square
+#print axioms TuzaSplit.ExplicitBound.quadratic_expectation
+#print axioms TuzaSplit.ExplicitBound.normalized_cut_inequality
 #print axioms TuzaSplit.ExplicitBound.weighted_rows_nonpos
 #print axioms TuzaSplit.ExplicitBound.integer_table_contradiction
 #print axioms TuzaSplit.ExplicitBound.scaled_affine_lower
