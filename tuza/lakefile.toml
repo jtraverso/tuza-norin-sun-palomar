@@ -282,6 +282,9 @@ name = "ExplicitBoundSaturation"
 name = "ExplicitBoundTransfer"
 
 [[lean_lib]]
+name = "ExplicitBoundWindow"
+
+[[lean_lib]]
 name = "FiniteTwoPoint"
 
 [[lean_lib]]

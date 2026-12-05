@@ -1,5 +1,7 @@
 """Verifica una extensión universal desde 1664 mediante cinco certificados retargeteados."""
 from pathlib import Path
+from argparse import ArgumentParser
+from contextlib import nullcontext
 from fractions import Fraction as F
 from hashlib import sha256
 from tempfile import TemporaryDirectory
@@ -14,7 +16,7 @@ def extract(p,d):
             assert q.is_relative_to(d.resolve()) and (x.external_attr>>28)!=10
             z.extract(x,d)
 
-def main(z,N):
+def main(z,N,work_directory=None):
     H=1663
     assert 1600<=N<=H
     assert __debug__
@@ -23,7 +25,9 @@ def main(z,N):
     env.pop('PYTHONPATH',None); env.pop('PYTHONOPTIMIZE',None)
     def run(*args):
         return subprocess.check_output([sys.executable,'-B',*map(str,args)],env=env,text=True)
-    with TemporaryDirectory() as d:
+    if work_directory is not None:
+        work_directory.mkdir()
+    with (TemporaryDirectory() if work_directory is None else nullcontext(work_directory)) as d:
         w=Path(d)
         def stage(n,p):
             h=w/str(n);extract(p,h);return h
@@ -66,7 +70,9 @@ def main(z,N):
                 if t[0]=='entero9rango':t[1]=H
             out=w/key;out.mkdir()
             for f in nd.iterdir():
-                if f.is_file():os.link(f,out/f.name)
+                if f.is_file():
+                    try:os.link(f,out/f.name)
+                    except PermissionError:shutil.copyfile(f,out/f.name)
             for f in (src/'perfiles'/key).glob('*.json'):
                 (out/f.name).unlink(missing_ok=True);shutil.copyfile(f,out/f.name)
             p=out/'test.json';p.write_text(json.dumps(j,separators=(',',':')))
@@ -86,4 +92,10 @@ def main(z,N):
         assert floor==roof
         print(f'PASS universal desde {N}',flush=True)
 
-if __name__=='__main__':main(Path(sys.argv[1]).resolve(),int(sys.argv[2]))
+if __name__=='__main__':
+    parser=ArgumentParser(description=__doc__)
+    parser.add_argument('archive',type=Path)
+    parser.add_argument('order',type=int)
+    parser.add_argument('--work-directory',type=Path,help='Directorio nuevo donde conservar las tablas y entradas reconstruidas.')
+    args=parser.parse_args()
+    main(args.archive.resolve(),args.order,None if args.work_directory is None else args.work_directory.resolve())
