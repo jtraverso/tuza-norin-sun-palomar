@@ -96,4 +96,86 @@ theorem half_cut (E : Finset (Sym2 V)) (hE : E ⊆ cliqueEdges) :
 
 #print axioms half_cut
 
+private theorem xor_eq_iff (a b u v : Bool) :
+    (Bool.xor a u = Bool.xor b v) ↔ (if a = b then u = v else u ≠ v) := by
+  cases a <;> cases b <;> cases u <;> cases v <;> decide
+
+/-- Flip prescribed two-colourings independently in each block. An edge
+inside a block is forced to cross, while each inter-block edge is internal
+in exactly half the flips. -/
+theorem half_cut_with_blocks (E F : Finset (Sym2 V)) (hF : F ⊆ E)
+    {B : Type*} [Fintype B] [DecidableEq B] (block : V → B) (colour : V → Bool)
+    (forced : ∀ a b, s(a,b) ∈ F → block a = block b ∧ colour a ≠ colour b)
+    (cross : ∀ a b, s(a,b) ∈ E → s(a,b) ∉ F → block a ≠ block b) :
+    ∃ c : V → Bool, 2 * (internal E c).card + F.card ≤ E.card := by
+  classical
+  let C := (univ : Finset (B → Bool))
+  let cut (c : B → Bool) (v : V) := Bool.xor (colour v) (c (block v))
+  let mono (e : Sym2 V) (c : B → Bool) := e ∈ internal E (cut c)
+  have hfreq (e : Sym2 V) (he : e ∈ E) :
+      2 * (C.filter (mono e)).card = if e ∈ F then 0 else C.card := by
+    induction e using Sym2.inductionOn with
+    | _ a b =>
+      have hmem (c : B → Bool) : mono s(a,b) c ↔ cut c a = cut c b := by
+        simp only [mono, mem_internal_pair, he, true_and]
+      by_cases hf : s(a,b) ∈ F
+      · have ⟨hb, hc⟩ := forced a b hf
+        have hnone (c : B → Bool) : ¬ mono s(a,b) c := by
+          rw [hmem]
+          change Bool.xor (colour a) (c (block a)) ≠ Bool.xor (colour b) (c (block b))
+          simp [hb, hc]
+        simp [hf, filter_false_of_mem (fun c _ => hnone c)]
+      · rw [ite_eq_right hf]
+        have hb := cross a b he hf
+        by_cases hc : colour a = colour b
+        · have hfilter : C.filter (mono s(a,b)) = C.filter (fun c => c (block a) = c (block b)) := by
+            ext c
+            simp [hmem, cut, hc]
+          rw [hfilter]
+          exact equal_colours (block a) (block b) hb
+        · have hfilter : C.filter (mono s(a,b)) = C.filter (fun c => ¬ c (block a) = c (block b)) := by
+            ext c
+            simp [hmem, cut, xor_eq_iff, hc]
+          rw [hfilter]
+          have h := equal_colours (block a) (block b) hb
+          have hsplit := card_filter_add_card_filter_not (s := C) (fun c => c (block a) = c (block b))
+          change 2*(C.filter fun c => c (block a) = c (block b)).card = C.card at h
+          omega
+  have hsum : 2 * (∑ c ∈ C, (internal E (cut c)).card) = C.card * (E \ F).card := by
+    calc
+      _ = 2 * (∑ c ∈ C, ∑ e ∈ E, if mono e c then (1 : ℕ) else 0) := by
+        congr 1
+        apply sum_congr rfl
+        intro c _
+        rw [sum_boole]
+        congr 1
+        ext e
+        simp only [mem_filter, mono, internal]
+        tauto
+      _ = ∑ e ∈ E, 2 * (C.filter (mono e)).card := by
+        rw [sum_comm, mul_sum]
+        exact sum_congr rfl (fun e _ => congrArg (2*·) (sum_boole (R := ℕ) (mono e) C))
+      _ = _ := by
+        rw [sum_congr rfl hfreq]
+        have hfilter : (∑ x ∈ E, if x ∈ F then 0 else C.card) =
+            ∑ x ∈ E, if x ∉ F then C.card else 0 := by
+          apply sum_congr rfl
+          intro e _
+          by_cases hef : e ∈ F <;> simp [hef]
+        rw [hfilter, ← sum_filter, ← sdiff_eq_filter, sum_const, nsmul_eq_mul, Nat.mul_comm]
+        rfl
+  obtain ⟨c, _, hc⟩ := exists_min_image C (fun c => (internal E (cut c)).card)
+    ⟨fun _ => false, mem_univ _⟩
+  have h := sum_le_sum (fun c' h => hc c' h)
+  simp only [sum_const, nsmul_eq_mul] at h
+  change C.card * (internal E (cut c)).card ≤ (∑ c' ∈ C, (internal E (cut c')).card) at h
+  have h' := Nat.mul_le_mul_left 2 h
+  rw [hsum] at h'
+  have hm : C.card * (2 * (internal E (cut c)).card) ≤ C.card * (E \ F).card := by
+    simpa only [Nat.mul_left_comm] using h'
+  have hk := Nat.le_of_mul_le_mul_left hm (card_pos.mpr ⟨fun _ => false, mem_univ _⟩)
+  exact ⟨cut c, (Nat.add_le_add_right hk F.card).trans_eq (card_sdiff_add_card_eq_card hF)⟩
+
+#print axioms half_cut_with_blocks
+
 end TuzaSplit.HalfCut

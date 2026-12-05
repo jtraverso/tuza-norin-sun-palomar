@@ -21,7 +21,7 @@ theorem split_at_1656_of_residual
   split_of_residual N (residual hn)
 
 /-- The residual cut assertion at a fixed clique order. -/
-def residualAtOrder (n : ℕ) : Prop :=
+@[expose] def residualAtOrder (n : ℕ) : Prop :=
   ∀ (K : Type) [DecidableEq K] [Fintype K], Fintype.card K = n → ResidualCut K
 
 /-- Assemble the seed at 1664 and the eight downward steps. Each finite step

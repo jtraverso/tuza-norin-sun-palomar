@@ -2,6 +2,7 @@ module
 
 public import ExplicitBoundSaturation
 public import ResidualGraph
+public import LargeCliqueBands
 
 public section
 
@@ -125,9 +126,10 @@ theorem independent_extension_packing {E : Finset (Sym2 K)} {A : Finset K}
 
 /-- If the next order satisfies the residual implication, adjoining one vertex
 with independent neighbors bounds the edge excess at the current failure. -/
-theorem independent_extension_excess [Fintype K] {E : Finset (Sym2 K)}
+theorem independent_extension_excess_of_bounded [Fintype K] {E : Finset (Sym2 K)}
     {Q : Finset (Finset (Sym2 K))} {A : Finset K} (hQ : ResidualFailure E Q)
-    (hind : ∀ u ∈ A, ∀ v ∈ A, s(u,v) ∉ E) (hnext : ResidualCut (Option K)) :
+    (hind : ∀ u ∈ A, ∀ v ∈ A, s(u,v) ∉ E)
+    (hnext : LargeCliqueBands.ResidualBand (fun _ r => r ≤ Q.card) (Option K)) :
     2 * (E.card + A.card) ≤ (Fintype.card K + 1).choose 2 + 2 * Q.card := by
   obtain ⟨hE, _, hqmax, _, hcut⟩ := hQ
   let F := independentExtension E A
@@ -155,7 +157,7 @@ theorem independent_extension_excess [Fintype K] {E : Finset (Sym2 K)}
   obtain ⟨S, hS, hSP⟩ := independent_extension_packing hind hP
   have hpq : P.card ≤ Q.card := hSP ▸ hqmax S hS
   by_contra! hexcess
-  obtain ⟨cut, hpcut⟩ := hnext F hF P hP hpmax (by omega)
+  obtain ⟨cut, hpcut⟩ := hnext F hF P hP hpmax (by omega) hpq
   have hsub : (internal E (fun v => cut (some v))).map oldEdge ⊆ internal F cut := by
     intro a ha
     obtain ⟨e, he, rfl⟩ := mem_map.mp ha
@@ -169,8 +171,30 @@ theorem independent_extension_excess [Fintype K] {E : Finset (Sym2 K)}
   have hgt := hcut (fun v => cut (some v))
   omega
 
+theorem independent_extension_excess [Fintype K] {E : Finset (Sym2 K)}
+    {Q : Finset (Finset (Sym2 K))} {A : Finset K} (hQ : ResidualFailure E Q)
+    (hind : ∀ u ∈ A, ∀ v ∈ A, s(u,v) ∉ E) (hnext : ResidualCut (Option K)) :
+    2 * (E.card + A.card) ≤ (Fintype.card K + 1).choose 2 + 2 * Q.card :=
+  independent_extension_excess_of_bounded hQ hind (fun F hF P hP hmax hd _ =>
+    hnext F hF P hP hmax hd)
+
+/-- Descending induction with a density cap, as used by the predecessor
+certificates. The enlargement never increases the normalized packing size. -/
+theorem independent_extension_excess_in_band [Fintype K] {E : Finset (Sym2 K)}
+    {Q : Finset (Finset (Sym2 K))} {A : Finset K} {a b : ℕ}
+    (hQ : ResidualFailure E Q) (hind : ∀ u ∈ A, ∀ v ∈ A, s(u,v) ∉ E)
+    (hcap : b * Q.card ≤ a * (Fintype.card K)^2)
+    (hnext : LargeCliqueBands.ResidualBand (fun n r => b*r ≤ a*n^2) (Option K)) :
+    2 * (E.card + A.card) ≤ (Fintype.card K + 1).choose 2 + 2 * Q.card := by
+  apply independent_extension_excess_of_bounded hQ hind
+  intro F hF P hP hmax hd hpq
+  apply hnext F hF P hP hmax hd
+  rw [Fintype.card_option]
+  exact (Nat.mul_le_mul_left b hpq).trans (hcap.trans (Nat.mul_le_mul_left a
+    (Nat.pow_le_pow_left (Nat.le_succ _) 2)))
+
 #print axioms independent_extension_packing
 #print axioms independent_extension_excess
+#print axioms independent_extension_excess_in_band
 
 end TuzaSplit.ExplicitBound
-
