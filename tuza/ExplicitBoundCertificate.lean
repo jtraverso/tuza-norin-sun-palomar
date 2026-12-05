@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Tactic
+public import ExplicitBoundIntegerTable
 
 public section
 
@@ -77,13 +78,6 @@ theorem weighted_rows_nonpos {H J : Type*} [Fintype H] [Fintype J]
       ring
     _ ≤ 0 := Finset.sum_nonpos fun j _ => mul_nonpos_of_nonneg_of_nonpos (hw j) (hrows j)
 
-/-- After scaling all rows to integer coefficients, the corner coordinates
-are given by pairs of numerators with the same positive denominator. -/
-def affineTableCheck (denominator : ℕ) (rows : List (ℤ × ℤ × ℤ))
-    (corners : List (ℤ × ℤ)) : Bool :=
-  decide (0 < denominator) && rows.all fun (a,b,c) =>
-    corners.all fun (x,y) => decide (1 ≤ a * (denominator : ℤ) + b*x + c*y)
-
 theorem affine_table_margin {d : ℕ} {rows : List (ℤ × ℤ × ℤ)}
     {corners : List (ℤ × ℤ)} (checked : affineTableCheck d rows corners = true)
     {a b c x y : ℤ} (hr : (a,b,c) ∈ rows) (hv : (x,y) ∈ corners) :
@@ -99,6 +93,19 @@ theorem affine_table_margin {d : ℕ} {rows : List (ℤ × ℤ × ℤ)}
     field_simp
   rw [heq]
   exact div_le_div_of_nonneg_right hn hd.le
+
+/-- Downward rounding of all three coefficients gives a lower bound on the
+affine row on nonnegative coordinates. -/
+theorem scaled_affine_lower (s a b c a₀ b₀ c₀ x y : ℝ)
+    (hs : 0 < s) (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (ha : a₀ ≤ s*a) (hb : b₀ ≤ s*b) (hc : c₀ ≤ s*c) :
+    (a₀+b₀*x+c₀*y)/s ≤ a+b*x+c*y := by
+  apply (div_le_iff₀ hs).2
+  calc
+    _ ≤ s*a+(s*b)*x+(s*c)*y :=
+      add_le_add (add_le_add ha (mul_le_mul_of_nonneg_right hb hx))
+        (mul_le_mul_of_nonneg_right hc hy)
+    _ = _ := by ring
 
 /-- Connect a checked integer table to the finite expectation argument. -/
 theorem integer_table_contradiction {H V : Type*} [Fintype H] [Fintype V]
@@ -127,4 +134,4 @@ end TuzaSplit.ExplicitBound
 #print axioms TuzaSplit.ExplicitBound.negative_conditional_square
 #print axioms TuzaSplit.ExplicitBound.weighted_rows_nonpos
 #print axioms TuzaSplit.ExplicitBound.integer_table_contradiction
-
+#print axioms TuzaSplit.ExplicitBound.scaled_affine_lower

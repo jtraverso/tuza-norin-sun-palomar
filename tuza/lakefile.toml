@@ -261,6 +261,9 @@ name = "ExplicitBoundExtension"
 name = "ExplicitBoundFrontier"
 
 [[lean_lib]]
+name = "ExplicitBoundIntegerTable"
+
+[[lean_lib]]
 name = "ExplicitBoundSaturation"
 
 [[lean_lib]]
