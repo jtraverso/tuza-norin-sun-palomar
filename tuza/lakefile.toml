@@ -255,6 +255,9 @@ name = "ExplicitBoundCatalogue"
 name = "ExplicitBoundCertificate"
 
 [[lean_lib]]
+name = "ExplicitBoundCollision"
+
+[[lean_lib]]
 name = "ExplicitBoundEGP"
 
 [[lean_lib]]
@@ -265,6 +268,9 @@ name = "ExplicitBoundFrontier"
 
 [[lean_lib]]
 name = "ExplicitBoundIntegerTable"
+
+[[lean_lib]]
+name = "ExplicitBoundSampling"
 
 [[lean_lib]]
 name = "ExplicitBoundSaturation"
@@ -394,4 +400,3 @@ name = "WeakTripartitePartition"
 
 [[lean_lib]]
 name = "WeightedCore"
-

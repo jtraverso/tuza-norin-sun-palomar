@@ -139,6 +139,34 @@ theorem weighted_rows_nonpos {H J : Type*} [Fintype H] [Fintype J]
       ring
     _ ≤ 0 := Finset.sum_nonpos fun j _ => mul_nonpos_of_nonneg_of_nonpos (hw j) (hrows j)
 
+/-- The packing bound 504r ≥ Sμ₉ and the collision identity together justify
+the nonpositive expectation of the rounded integral row (8). -/
+theorem integral_sampling_row_nonpos {D : Type*} [Fintype D]
+    (mass corrected row : D → ℝ) (n r S P mean : ℝ)
+    (hn : 0 < n) (hP : 0 < P) (hmass : ∀ d, 0 ≤ mass d)
+    (htotal : ∑ d, mass d = 1) (hdesign : S * mean ≤ 504 * r)
+    (hcollision : ∑ d, mass d * corrected d = P * mean)
+    (hround : ∀ d, row d ≤ (S / (7 * n ^ 2) / P) * corrected d) :
+    (∑ d, mass d * (row d - 72 * (r / n ^ 2))) ≤ 0 := by
+  have hscale : 0 < 7 * n ^ 2 := by positivity
+  have hbound : (S * mean) / (7 * n ^ 2) ≤ 72 * (r / n ^ 2) := by
+    apply (div_le_iff₀ hscale).2
+    convert hdesign using 1
+    field_simp
+    ring
+  have hrow : (∑ d, mass d * row d) ≤ (S * mean) / (7 * n ^ 2) := by
+    calc
+      _ ≤ ∑ d, mass d * ((S / (7 * n ^ 2) / P) * corrected d) :=
+        Finset.sum_le_sum (fun d _ => mul_le_mul_of_nonneg_left (hround d) (hmass d))
+      _ = (S / (7 * n ^ 2) / P) * (∑ d, mass d * corrected d) := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro d _
+        ring
+      _ = _ := by rw [hcollision]; field_simp
+  simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, htotal, one_mul]
+  exact sub_nonpos.mpr (hrow.trans hbound)
+
 theorem affine_table_margin {d : ℕ} {rows : List (ℤ × ℤ × ℤ)}
     {corners : List (ℤ × ℤ)} (checked : affineTableCheck d rows corners = true)
     {a b c x y : ℤ} (hr : (a,b,c) ∈ rows) (hv : (x,y) ∈ corners) :
@@ -197,5 +225,6 @@ end TuzaSplit.ExplicitBound
 #print axioms TuzaSplit.ExplicitBound.quadratic_expectation
 #print axioms TuzaSplit.ExplicitBound.normalized_cut_inequality
 #print axioms TuzaSplit.ExplicitBound.weighted_rows_nonpos
+#print axioms TuzaSplit.ExplicitBound.integral_sampling_row_nonpos
 #print axioms TuzaSplit.ExplicitBound.integer_table_contradiction
 #print axioms TuzaSplit.ExplicitBound.scaled_affine_lower
