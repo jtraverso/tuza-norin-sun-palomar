@@ -255,6 +255,9 @@ name = "ExplicitBoundCatalogue"
 name = "ExplicitBoundCertificate"
 
 [[lean_lib]]
+name = "ExplicitBoundEGP"
+
+[[lean_lib]]
 name = "ExplicitBoundExtension"
 
 [[lean_lib]]

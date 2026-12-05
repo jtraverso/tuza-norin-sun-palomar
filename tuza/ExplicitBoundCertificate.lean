@@ -21,6 +21,18 @@ private theorem affine_average {V : Type*} [Fintype V]
     _ = _ := by
       simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hw, mul_one]
 
+/-- An affine lower bound on the corners is valid at each barycenter. -/
+theorem affine_lower_at_barycenter {V : Type*} [Fintype V]
+    (a b c ε : ℝ) (w x y : V → ℝ)
+    (hw : ∀ v, 0 ≤ w v) (hwsum : ∑ v, w v = 1)
+    (hvertices : ∀ v, ε ≤ a+b*x v+c*y v) :
+    ε ≤ a + b*(∑ v, w v*x v) + c*(∑ v, w v*y v) := by
+  calc
+    ε = ∑ v, w v * ε := by rw [← Finset.sum_mul, hwsum, one_mul]
+    _ ≤ ∑ v, w v * (a+b*x v+c*y v) :=
+      Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (hvertices v) (hw v)
+    _ = _ := affine_average a b c w x y hwsum
+
 /-- An affine certificate with a positive margin on all types and polygon vertices
 contradicts a nonpositive expectation over the sampled types. -/
 theorem affine_certificate_contradiction {H V : Type*} [Fintype H] [Fintype V]
@@ -32,12 +44,8 @@ theorem affine_certificate_contradiction {H V : Type*} [Fintype H] [Fintype V]
       (a h + b h * (∑ v, w v * x v) + c h * (∑ v, w v * y v))) ≤ 0) :
     False := by
   have htype (h : H) : ε ≤ a h + b h * (∑ v, w v * x v) +
-      c h * (∑ v, w v * y v) := by
-    calc
-      ε = ∑ v, w v * ε := by rw [← Finset.sum_mul, hwsum, one_mul]
-      _ ≤ ∑ v, w v * (a h + b h * x v + c h * y v) :=
-        Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (hvertices h v) (hw v)
-      _ = _ := affine_average (a h) (b h) (c h) w x y hwsum
+      c h * (∑ v, w v * y v) :=
+    affine_lower_at_barycenter (a h) (b h) (c h) ε w x y hw hwsum (hvertices h)
   have hpositive : ε ≤ ∑ h, μ h *
       (a h + b h * (∑ v, w v * x v) + c h * (∑ v, w v * y v)) := by
     calc
@@ -184,6 +192,7 @@ theorem integer_table_contradiction {H V : Type*} [Fintype H] [Fintype V]
 end TuzaSplit.ExplicitBound
 
 #print axioms TuzaSplit.ExplicitBound.affine_certificate_contradiction
+#print axioms TuzaSplit.ExplicitBound.affine_lower_at_barycenter
 #print axioms TuzaSplit.ExplicitBound.negative_conditional_square
 #print axioms TuzaSplit.ExplicitBound.quadratic_expectation
 #print axioms TuzaSplit.ExplicitBound.normalized_cut_inequality

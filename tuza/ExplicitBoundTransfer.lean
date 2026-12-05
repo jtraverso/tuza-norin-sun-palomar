@@ -1,6 +1,7 @@
 module
 
-public import SplitResidual
+public import ExplicitBoundEGP
+public import DenseBipartiteLeave
 
 public section
 
@@ -162,6 +163,76 @@ theorem split_of_cross_cover_and_edge_partition {N : I → Finset K} {cut : K �
     rw [← card_bases hM, card_sdiff_add_card_eq_card (bases_subset hM)]
   exact ⟨P,D,hP,hD,by omega⟩
 
+open TuzaSplit.DenseBipartiteLeave in
+omit [DecidableEq I] [Fintype I] in
+theorem card_internal_add_side_product (cut : K → Bool) :
+    (internal cliqueEdges cut).card + (side cut false).card*(side cut true).card =
+      (cliqueEdges : Finset (Sym2 K)).card := by
+  classical
+  let E := (cliqueEdges : Finset (Sym2 K)) \ internal cliqueEdges cut
+  have hFree : internal E cut = ∅ := by
+    apply eq_empty_iff_forall_notMem.mpr
+    intro e he
+    induction e using Sym2.inductionOn with
+    | _ u v =>
+      obtain ⟨hE,hs⟩ := mem_internal_pair.mp he
+      obtain ⟨hcore,houtside⟩ := mem_sdiff.mp hE
+      exact houtside (mem_internal_pair.mpr ⟨hcore,hs⟩)
+  have hHoles : holes E cut false = ∅ := by
+    apply eq_empty_iff_forall_notMem.mpr
+    intro p hp
+    have hparts := mem_rectangle.mp (mem_filter.mp hp).1
+    have hsep : cut p.1 ≠ cut p.2 := by
+      simp [hparts.1,hparts.2]
+    have hcore : pairEdge p ∈ (cliqueEdges : Finset (Sym2 K)) := by
+      refine mem_filter.mpr ⟨mem_univ _,?_⟩
+      rw [pairEdge,Sym2.mk_isDiag_iff]
+      exact fun h => hsep (congrArg cut h)
+    have hpE : pairEdge p ∈ E := mem_sdiff.mpr ⟨hcore,
+      fun h => hsep (mem_internal_pair.mp h).2⟩
+    exact (mem_filter.mp hp).2 hpE
+  have hproduct := card_holes E cut false hFree
+  rw [hHoles,card_empty,zero_add] at hproduct
+  have hcount : E.card + (internal cliqueEdges cut).card =
+      (cliqueEdges : Finset (Sym2 K)).card :=
+    card_sdiff_add_card_eq_card (filter_subset _ _)
+  simpa only [Bool.not_false,add_comm] using (hproduct ▸ hcount)
+
+open TuzaSplit.DenseBipartiteLeave in
+/-- The crossing-cover criterion with the Erdős–Goodman–Pósa bound
+supplied by the residual graph itself. -/
+theorem split_of_cross_cover {N : I → Finset K} {cut : K → Bool}
+    {C : Finset (Edge K I)} {M : I → Finset (Sym2 K)}
+    (hC : CrossCover N cut C) (hM : HostPacking N M)
+    (hBudget : C.card + edgePartitionBudget (Fintype.card K) ≤
+      (side cut false).card*(side cut true).card + total M) :
+    ∃ P D, Packing N P ∧ Covers N D ∧ D.card ≤ 2*P.card := by
+  obtain ⟨Q,hQ,hpart⟩ := erdos_goodman_posa
+    ((cliqueEdges : Finset (Sym2 K)) \ bases M) sdiff_subset
+  have hcount := card_internal_add_side_product cut
+  exact split_of_cross_cover_and_edge_partition hC hM hQ hpart (by omega)
+
+open TuzaSplit.DenseBipartiteLeave in
+/-- A balanced cut whose crossing cover costs at most an exterior
+packing gives a Tuza certificate for the original split graph. -/
+theorem split_of_balanced_cross_cover {N : I → Finset K} {cut : K → Bool}
+    {C : Finset (Edge K I)} {M : I → Finset (Sym2 K)}
+    (hC : CrossCover N cut C) (hM : HostPacking N M) (hcost : C.card ≤ total M)
+    (hleft : (side cut false).card ≤ (side cut true).card+1)
+    (hright : (side cut true).card ≤ (side cut false).card+1) :
+    ∃ P D, Packing N P ∧ Covers N D ∧ D.card ≤ 2*P.card := by
+  have hsum : (side cut false).card+(side cut true).card = Fintype.card K := by
+    simpa only [Bool.not_false] using card_side_sum cut false
+  have hproduct : edgePartitionBudget (Fintype.card K) =
+      (side cut false).card*(side cut true).card := by
+    rw [edgePartitionBudget_mul]
+    by_cases h : (side cut false).card ≤ (side cut true).card
+    · rw [show Fintype.card K/2 = (side cut false).card by omega,
+        show (Fintype.card K+1)/2 = (side cut true).card by omega]
+    · rw [show Fintype.card K/2 = (side cut true).card by omega,
+        show (Fintype.card K+1)/2 = (side cut false).card by omega, Nat.mul_comm]
+  exact split_of_cross_cover hC hM (by omega)
+
 end CrossCover
 
 end TuzaSplit.ExplicitBound
@@ -172,3 +243,5 @@ end TuzaSplit.ExplicitBound
 #print axioms TuzaSplit.ExplicitBound.cover_of_cross_cover
 #print axioms TuzaSplit.ExplicitBound.hostPacking_of_list_coloring
 #print axioms TuzaSplit.ExplicitBound.split_of_cross_cover_and_edge_partition
+#print axioms TuzaSplit.ExplicitBound.split_of_cross_cover
+#print axioms TuzaSplit.ExplicitBound.split_of_balanced_cross_cover
