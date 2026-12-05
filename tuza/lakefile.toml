@@ -270,6 +270,9 @@ name = "ExplicitBoundFrontier"
 name = "ExplicitBoundIntegerTable"
 
 [[lean_lib]]
+name = "ExplicitBoundPaths"
+
+[[lean_lib]]
 name = "ExplicitBoundSampling"
 
 [[lean_lib]]
