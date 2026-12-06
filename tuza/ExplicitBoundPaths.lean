@@ -196,6 +196,71 @@ theorem remainder_cliques_on_vertices (G : SimpleGraph V) (R : Finset V)
       mem_map_of_mem emb (h.symm ▸ hwT)⟩
 
 omit [Fintype V] in
+/-- Pair the vertices of a clique, leaving one vertex unused at odd order. -/
+theorem vertex_pairs (S : Finset V) :
+    ∃ P : Finset (Finset V), P.card = S.card / 2 ∧
+      (↑P : Set (Finset V)).PairwiseDisjoint id ∧
+      ∀ B ∈ P, B ⊆ S ∧ B.card = 2 := by
+  classical
+  induction S using Finset.strongInductionOn with
+  | _ S ih =>
+    by_cases hs : S.Nonempty
+    · obtain ⟨a,ha⟩ := hs
+      by_cases ht : (S.erase a).Nonempty
+      · obtain ⟨b,hb⟩ := ht
+        have hab : a ≠ b := (mem_erase.mp hb).1.symm
+        let R := (S.erase a).erase b
+        have hRc : R.card + 2 = S.card := by
+          dsimp [R]
+          rw [card_erase_of_mem hb, card_erase_of_mem ha]
+          have h := card_pos.mpr (show (S.erase a).Nonempty from ⟨b,hb⟩)
+          rw [card_erase_of_mem ha] at h
+          omega
+        have hsub : R ⊆ S := (erase_subset _ _).trans (erase_subset _ _)
+        have hstrict : R ⊂ S := Finset.ssubset_iff_subset_ne.mpr ⟨hsub,fun h => by rw [h] at hRc; omega⟩
+        obtain ⟨P,hP,hdis,hsizes⟩ := ih R hstrict
+        have hsep B (hB : B ∈ P) : Disjoint ({a,b} : Finset V) B := by
+          apply Finset.disjoint_left.mpr
+          intro v hv hV
+          have hr := (hsizes B hB).1 hV
+          simp only [mem_insert,mem_singleton] at hv
+          rcases hv with rfl | rfl
+          · exact (mem_erase.mp (mem_erase.mp hr).2).1 rfl
+          · exact (mem_erase.mp hr).1 rfl
+        have hpair : ({a,b} : Finset V) ∉ P := by
+          intro h
+          exact Finset.disjoint_left.mp (hsep _ h) (mem_insert_self _ _) (mem_insert_self _ _)
+        refine ⟨insert {a,b} P, ?_, ?_, ?_⟩
+        · rw [card_insert_of_notMem hpair, hP]
+          omega
+        · intro B hB D hD hne
+          change Disjoint B D
+          rcases mem_insert.mp hB with hB | hB <;> rcases mem_insert.mp hD with hD | hD
+          · exact (hne (hB.trans hD.symm)).elim
+          · rw [hB]; exact hsep D hD
+          · rw [hD]; exact (hsep B hB).symm
+          · exact hdis hB hD hne
+        · intro B hB
+          rcases mem_insert.mp hB with rfl | hB
+          · exact ⟨insert_subset ha (singleton_subset_iff.mpr (mem_erase.mp hb).2), by simp [hab]⟩
+          · exact ⟨(hsizes B hB).1.trans hsub,(hsizes B hB).2⟩
+      · have hcard := card_erase_of_mem ha
+        rw [not_nonempty_iff_eq_empty.mp ht,card_empty] at hcard
+        exact ⟨∅,by simp; omega,by simp [Set.PairwiseDisjoint,Set.Pairwise]⟩
+    · rw [not_nonempty_iff_eq_empty.mp hs]
+      exact ⟨∅,by simp,by simp [Set.PairwiseDisjoint,Set.Pairwise]⟩
+
+omit [Fintype V] in
+/-- Summing the pair counts over the clique classes yields the term
+`u+c ≤ 2(α+m)` in the density frontier. -/
+theorem clique_pair_budget (C : Finset (Finset V)) (α : ℕ) (hα : C.card ≤ α) :
+    (∑ B ∈ C, B.card) + C.card ≤ 2 * (α + ∑ B ∈ C, B.card / 2) := by
+  have h : (∑ B ∈ C, (B.card + 1)) ≤ ∑ B ∈ C, 2 * (1 + B.card / 2) :=
+    sum_le_sum (fun B _ => by omega)
+  simp only [sum_add_distrib, ← Finset.mul_sum, sum_const, nsmul_eq_mul, mul_one] at h
+  exact h.trans (Nat.mul_le_mul_left 2 (Nat.add_le_add_right hα _))
+
+omit [Fintype V] in
 theorem unordered_pairs_card (R : Finset V) :
     (triangleEdges R).card = R.card.choose 2 := by
   have hdiag : R.sym2.filter Sym2.IsDiag = R.image (fun x => s(x,x)) := by
@@ -313,6 +378,8 @@ theorem density_frontier_of_induced_paths {E : Finset (Sym2 V)} {P : Finset (Fin
 #print axioms induced_path_remainder
 #print axioms remainderCliqueSetoid
 #print axioms remainder_clique_partition
+#print axioms vertex_pairs
+#print axioms clique_pair_budget
 #print axioms induced_paths_edge_budget
 #print axioms density_frontier_of_induced_paths
 
