@@ -141,7 +141,62 @@ theorem remainder_clique_partition (G : SimpleGraph V) (R : Finset V)
       (s.iseqv.trans hxy (s.iseqv.symm (hmem.mp hy)))))
 
 omit [Fintype V] in
-private theorem unordered_pairs_card (R : Finset V) :
+/-- Express the clique classes of the remainder in the original vertex type,
+so that their packings use edges of the original residual graph. -/
+theorem remainder_cliques_on_vertices (G : SimpleGraph V) (R : Finset V)
+    (hfree : ∀ T ⊆ R, ¬ IsInducedPathTriple G T) :
+    ∃ C : Finset (Finset V), C.biUnion id = R ∧
+      (↑C : Set (Finset V)).PairwiseDisjoint id ∧
+      (∀ B ∈ C, B.Nonempty ∧ ∀ a ∈ B, ∀ b ∈ B, a ≠ b → G.Adj a b) ∧
+      (∀ a ∈ R, ∀ b ∈ R, G.Adj a b → ∃ B ∈ C, a ∈ B ∧ b ∈ B) := by
+  classical
+  obtain ⟨cs, hcover, hdis, hc, hcross⟩ := remainder_clique_partition G R hfree
+  let emb : ↥R ↪ V := Function.Embedding.subtype (· ∈ R)
+  let C := cs.image (Finset.map emb)
+  refine ⟨C, ?_, ?_, ?_, ?_⟩
+  · ext v
+    constructor
+    · intro hv
+      obtain ⟨B, hB, hV⟩ := mem_biUnion.mp hv
+      obtain ⟨S, _, rfl⟩ := mem_image.mp hB
+      obtain ⟨a, _, rfl⟩ := mem_map.mp hV
+      exact a.2
+    · intro hv
+      let a : ↥R := ⟨v,hv⟩
+      have ha : a ∈ cs.biUnion id := hcover ▸ mem_univ a
+      obtain ⟨S, hS, haS⟩ := mem_biUnion.mp ha
+      exact mem_biUnion.mpr ⟨S.map emb,mem_image_of_mem _ hS,mem_map_of_mem emb haS⟩
+  · intro A hA B hB hne
+    obtain ⟨S, hS, rfl⟩ := mem_image.mp hA
+    obtain ⟨T, hT, rfl⟩ := mem_image.mp hB
+    apply Finset.disjoint_left.mpr
+    intro v hvS hvT
+    obtain ⟨a, ha, rfl⟩ := mem_map.mp hvS
+    obtain ⟨b, hb, he⟩ := mem_map.mp hvT
+    have hab := emb.injective he
+    exact Finset.disjoint_left.mp (hdis hS hT (fun h => hne (congrArg (Finset.map emb) h)))
+      ha (hab ▸ hb)
+  · intro B hB
+    obtain ⟨S, hS, rfl⟩ := mem_image.mp hB
+    obtain ⟨⟨a, ha⟩, hclique⟩ := hc S hS
+    refine ⟨⟨_, mem_map_of_mem emb ha⟩, ?_⟩
+    intro v hv w hw hne
+    obtain ⟨b, hb, rfl⟩ := mem_map.mp hv
+    obtain ⟨c, hcc, rfl⟩ := mem_map.mp hw
+    exact hclique b hb c hcc (fun h => hne (congrArg emb h))
+  · intro a ha b hb hadj
+    let v : ↥R := ⟨a,ha⟩
+    let w : ↥R := ⟨b,hb⟩
+    have hv : v ∈ cs.biUnion id := hcover ▸ mem_univ v
+    have hw : w ∈ cs.biUnion id := hcover ▸ mem_univ w
+    obtain ⟨S, hS, hvS⟩ := mem_biUnion.mp hv
+    obtain ⟨T, hT, hwT⟩ := mem_biUnion.mp hw
+    have h : S = T := Classical.not_not.mp (fun hs => hcross S hS T hT hs v hvS w hwT hadj)
+    exact ⟨S.map emb,mem_image_of_mem _ hS,mem_map_of_mem emb hvS,
+      mem_map_of_mem emb (h.symm ▸ hwT)⟩
+
+omit [Fintype V] in
+theorem unordered_pairs_card (R : Finset V) :
     (triangleEdges R).card = R.card.choose 2 := by
   have hdiag : R.sym2.filter Sym2.IsDiag = R.image (fun x => s(x,x)) := by
     ext e

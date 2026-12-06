@@ -258,6 +258,9 @@ name = "ExplicitBoundCertificate"
 name = "ExplicitBoundCollision"
 
 [[lean_lib]]
+name = "ExplicitBoundCyclic"
+
+[[lean_lib]]
 name = "ExplicitBoundDescent"
 
 [[lean_lib]]

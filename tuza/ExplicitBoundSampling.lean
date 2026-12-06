@@ -12,7 +12,7 @@ open Finset SimpleGraph SplitResidual ResidualGraph
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- A triangle packing supported in the indicated block, written in vertex coordinates. -/
-def BlockPacking (E : Finset (Sym2 V)) (B : Finset V) (P : Finset (Finset V)) : Prop :=
+@[expose] def BlockPacking (E : Finset (Sym2 V)) (B : Finset V) (P : Finset (Finset V)) : Prop :=
   (∀ T ∈ P, T ∈ (graph E).cliqueFinset 3 ∧ T ⊆ B) ∧
     (↑P : Set (Finset V)).Pairwise (fun T U => (T ∩ U).card ≤ 1)
 
