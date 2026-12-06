@@ -14,7 +14,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 omit [Fintype V] in
 /-- A vertex triple inducing a path with two edges. -/
-def IsInducedPathTriple (G : SimpleGraph V) (T : Finset V) : Prop :=
+@[expose] def IsInducedPathTriple (G : SimpleGraph V) (T : Finset V) : Prop :=
   ∃ a b c, G.Adj a b ∧ G.Adj b c ∧ a ≠ c ∧ ¬ G.Adj a c ∧ T = {a, b, c}
 
 omit [Fintype V] in

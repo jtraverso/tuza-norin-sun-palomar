@@ -214,10 +214,12 @@ private theorem independent_clique_representatives {G : SimpleGraph V}
 
 /-- The actual remainder after removing induced paths supplies the two clique
 packing inequalities in the upper-density argument. -/
-theorem remainder_cyclic_edge_bounds {E : Finset (Sym2 V)} {Q : Finset (Finset (Sym2 V))}
+theorem remainder_cyclic_clique_system {E : Finset (Sym2 V)} {Q : Finset (Finset (Sym2 V))}
     (R : Finset V) (hfree : ∀ T ⊆ R, ¬ IsInducedPathTriple (graph E) T)
     (maximum : ∀ P, PurePacking E P → P.card ≤ Q.card) :
     ∃ C : Finset (Finset V), C.biUnion id = R ∧
+      (↑C : Set (Finset V)).PairwiseDisjoint id ∧
+      (∀ S ∈ C, ∀ a ∈ S, ∀ b ∈ S, a ≠ b → s(a,b) ∈ E) ∧
       (R.card = 0 ∨ 1 ≤ C.card) ∧
       R.card * R.card ≤ C.card * (6 * Q.card + 3 * R.card) ∧
       (E ∩ triangleEdges R).card ≤ 3 * Q.card + R.card ∧
@@ -229,7 +231,7 @@ theorem remainder_cyclic_edge_bounds {E : Finset (Sym2 V)} {Q : Finset (Finset (
   have hb := cyclic_cluster_bounds C hdis hcomplete maximum
   dsimp only at hb
   rw [hR] at hb
-  refine ⟨C,hR,?_,hb.2,?_,
+  refine ⟨C,hR,hdis,hcomplete,?_,hb.2,?_,
     independent_clique_representatives C R hR hdis (fun S hS => (hcliques S hS).1) hwithin⟩
   · by_cases h : C.Nonempty
     · exact Or.inr (card_pos.mpr h)
@@ -251,6 +253,18 @@ theorem remainder_cyclic_edge_bounds {E : Finset (Sym2 V)} {Q : Finset (Finset (
     _ ≤ ∑ B ∈ C, (triangleEdges B).card := card_biUnion_le
     _ = ∑ B ∈ C, B.card.choose 2 := sum_congr rfl fun B _ => unordered_pairs_card B
     _ ≤ _ := hb.1
+
+/-- The edge and clique-count bounds without the clique family witnesses. -/
+theorem remainder_cyclic_edge_bounds {E : Finset (Sym2 V)} {Q : Finset (Finset (Sym2 V))}
+    (R : Finset V) (hfree : ∀ T ⊆ R, ¬ IsInducedPathTriple (graph E) T)
+    (maximum : ∀ P, PurePacking E P → P.card ≤ Q.card) :
+    ∃ C : Finset (Finset V), C.biUnion id = R ∧
+      (R.card = 0 ∨ 1 ≤ C.card) ∧
+      R.card * R.card ≤ C.card * (6 * Q.card + 3 * R.card) ∧
+      (E ∩ triangleEdges R).card ≤ 3 * Q.card + R.card ∧
+      (∃ A : Finset V, A.card = C.card ∧ ∀ a ∈ A, ∀ b ∈ A, ¬ (graph E).Adj a b) := by
+  obtain ⟨C,hR,_,_,h⟩ := remainder_cyclic_clique_system R hfree maximum
+  exact ⟨C,hR,h⟩
 
 #print axioms remainder_cyclic_edge_bounds
 

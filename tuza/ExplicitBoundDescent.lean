@@ -1,5 +1,7 @@
 module
 
+public import ExplicitBoundBlockCuts
+public import ExplicitBoundCyclic
 public import ExplicitBoundExtension
 public import ExplicitBoundTransfer
 public import ExplicitBoundWindow
@@ -10,7 +12,7 @@ public section
 
 namespace TuzaSplit.ExplicitBound
 
-open Finset SplitResidual
+open Finset SplitResidual ResidualGraph
 open scoped Sym2
 
 /-- The packing density of a residual graph at the order of its vertex type. -/
@@ -99,6 +101,60 @@ theorem residual_failure_final_domain {K : Type} [DecidableEq K] [Fintype K]
   · change 2*e/n^2 = 2*(1655/6624 + r/n^2 + ((e-r)/n^2-1655/6624))
     ring
 
+/-- Close the upper-density frontier for every residual failure in the final
+window, using only the next-order residual theorem. -/
+theorem residual_failure_packing_frontier {K : Type} [DecidableEq K] [Fintype K]
+    {E : Finset (Sym2 K)} {Q : Finset (Finset (Sym2 K))}
+    (hl : 1656 ≤ Fintype.card K) (hu : Fintype.card K ≤ 1663)
+    (failure : ResidualFailure E Q) (next : ResidualCut (Option K)) :
+    packingDensity Q ≤ 114743/1377800 := by
+  classical
+  have hcopy := failure
+  obtain ⟨hE,_,hmax,hcount,hbad⟩ := hcopy
+  obtain ⟨P,hpaths,hP,_,hfree⟩ := induced_path_remainder (graph E)
+  let R : Finset K := univ \ P.biUnion id
+  obtain ⟨C,hR,hdis,hcomplete,hclasses,hCS,hrest,A,hAC,hA⟩ :=
+    remainder_cyclic_clique_system R hfree hmax
+  obtain ⟨M,hMC,hM,hmembers⟩ := pairs_in_clique_family C hdis hcomplete
+  have hsep S (hS : S ∈ P) T (hT : T ∈ M) : Disjoint S T := by
+    apply Finset.disjoint_left.mpr
+    intro v hs ht
+    have hv := (hmembers T hT).1 ht
+    rw [hR] at hv
+    exact (mem_sdiff.mp hv).2 (mem_biUnion.mpr ⟨S,hS,hs⟩)
+  obtain ⟨cut,hcut⟩ := cut_of_paths_and_pairs hE P M hP hM hsep hpaths
+    (fun S hS => (hmembers S hS).2)
+  have hcutBudget : 4*Q.card + 2 + 2*P.card + M.card ≤ E.card := by
+    have h := hbad cut
+    omega
+  let indep (S : Finset K) := ∀ a ∈ S, ∀ b ∈ S, s(a,b) ∉ E
+  have hIndA : indep A := by
+    intro a ha b hb he
+    exact hA a ha b hb ⟨he,Sym2.mk_isDiag_iff.not.mp ((mem_filter.mp (hE he)).2)⟩
+  obtain ⟨v⟩ := Fintype.card_pos_iff.mp (show 0 < Fintype.card K by omega)
+  have hsingle : indep {v} := by
+    intro a ha b hb he
+    have hab := (mem_singleton.mp ha).trans (mem_singleton.mp hb).symm
+    exact (Sym2.mk_isDiag_iff.not.mp ((mem_filter.mp (hE he)).2)) hab
+  obtain ⟨I,hI,hImax⟩ := exists_max_image (univ.filter indep) card
+    ⟨{v},mem_filter.mpr ⟨mem_univ _,hsingle⟩⟩
+  have hIpos : 1 ≤ I.card := by simpa using hImax {v} (mem_filter.mpr ⟨mem_univ _,hsingle⟩)
+  have hIC : C.card ≤ I.card := hAC ▸ hImax A (mem_filter.mpr ⟨mem_univ _,hIndA⟩)
+  have hcliques : R.card + C.card ≤ 2*(I.card + M.card) := by
+    rw [hMC, ← hR, card_biUnion hdis]
+    exact clique_pair_budget C I.card hIC
+  have hex := independent_extension_excess failure (mem_filter.mp hI).2 next
+  rw [Nat.choose_two_right,Nat.add_sub_cancel,Nat.mul_comm (Fintype.card K+1)] at hex
+  rw [card_cliqueEdges] at hcount
+  have hr := density_frontier_of_induced_paths hE hl hu hpaths hP hcutBudget
+    (by omega) (by omega) (by omega) hclasses hcliques hCS hrest
+  have hcast : 1377800 * (Q.card : ℝ) ≤ 114743 * (Fintype.card K : ℝ) * Fintype.card K := by
+    exact_mod_cast hr
+  have hn : 0 < (Fintype.card K : ℝ) := by exact_mod_cast (show 0 < Fintype.card K by omega)
+  apply (div_le_iff₀ (pow_pos hn 2)).2
+  linarith only [hcast, show (114743/1377800 : ℝ)*(Fintype.card K : ℝ)^2 =
+    114743*(Fintype.card K : ℝ)*Fintype.card K/1377800 by ring]
+
 /-- One descending step in the final window. The separately stated premises
 are the inherited low band, the packing-density frontier, and the five
 certificate exclusions. -/
@@ -128,8 +184,27 @@ theorem residual_step_of_final_bands (n : ℕ) (hl : 1656 ≤ n) (hu : n < 1664)
     obtain ⟨_, hexcess, htop, _⟩ := residual_failure_final_domain (by omega) failure nextCut
     exact bands K i hK failure hi hj ((le_max_left 0 _).trans hexcess) htop
 
+/-- With the frontier proved, the descending step needs only the inherited
+low-density theorem and the five certificate implications. -/
+theorem residual_step_of_final_certificates (n : ℕ) (hl : 1656 ≤ n) (hu : n < 1664)
+    (next : residualAtOrder (n+1))
+    (low : ∀ (K : Type) [DecidableEq K] [Fintype K]
+      {E : Finset (Sym2 K)} {Q : Finset (Finset (Sym2 K))},
+      Fintype.card K = n → ResidualFailure E Q → packingDensity Q ≤ 17/250 → False)
+    (bands : ∀ (K : Type) [DecidableEq K] [Fintype K]
+      {E : Finset (Sym2 K)} {Q : Finset (Finset (Sym2 K))} (i : Fin 5),
+      Fintype.card K = n → ResidualFailure E Q →
+      (finalBandEndpoint i.castSucc : ℝ) ≤ packingDensity Q →
+      packingDensity Q ≤ (finalBandEndpoint i.succ : ℝ) →
+      0 ≤ finalExcess E Q → finalExcess E Q ≤ 1/3312 → False) : residualAtOrder n := by
+  apply residual_step_of_final_bands n hl hu next low ?_ bands
+  intro K _ _ E Q hK failure nextCut
+  exact residual_failure_packing_frontier (by omega) (by omega) failure nextCut
+
 #print axioms residual_failure_final_domain
 #print axioms residual_failure_edges_with_blocks
+#print axioms residual_failure_packing_frontier
 #print axioms residual_step_of_final_bands
+#print axioms residual_step_of_final_certificates
 
 end TuzaSplit.ExplicitBound
