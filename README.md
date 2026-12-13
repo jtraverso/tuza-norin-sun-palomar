@@ -4,6 +4,17 @@
 
 [Paper II — explicit clique cutoff 1,656, preliminary manuscript](manuscript/explicit-bound/README.md). The quantitative proof uses external exact certificates. Its Lean frontier and transfer are available alongside the draft.
 
+## Results recorded in Palomar
+
+- [Split-graph Tuza](https://palomar-registry.org/entry?id=PALOMAR-2026-12-04-000062&version=1) · asymptotic case, eventual residual cut implication and the tower-height-58 reference bound.
+- [Norin–Sun](https://palomar-registry.org/entry?id=PALOMAR-2026-12-04-000042&version=1) · the cut inequality, attainment for joins of complete balanced bipartite graphs, and an induced-component condition at equality.
+
+## Ongoing investigation · written proofs and exact certificates
+
+- [Clique cutoff **1,153**](ongoing-investigation/tuza-1153/README.md) · public proof ledger, exact rational certificate records, two physical readers and a Certo audit of 140 archived vertex margins. Full Lean formalization of the numerical cutoff is open.
+
+## Lean sources
+
 | Lean project | Scope |
 | --- | --- |
 | [Norin–Sun](norin-sun/) | The cut inequality from Theorem 4, equality for joins of complete balanced bipartite graphs, and an induced-component condition in the converse. |
