@@ -1,7 +1,5 @@
 # Split-graph Tuza and Norin–Sun
 
-**Preprint v1.0.** [An explicit bipartization bound in terms of triangle packing](manuscript/preprints/bipartization-1153/README.md). The main result concerns arbitrary graphs satisfying the density hypothesis from order 1,153. The split-graph inequality is a corollary.
-
 **Ongoing investigation.** Public research snapshot maintained by Juan Pablo Traverso Gianini for Palomar. The [Tuza research draft v0.4](manuscript/tuza-split-draft.md) describes the mathematical results and is available for review.
 
 [Paper II — explicit clique cutoff 1,656, preliminary manuscript](manuscript/explicit-bound/README.md). The quantitative proof uses external exact certificates. Its Lean frontier and transfer are available alongside the draft.
