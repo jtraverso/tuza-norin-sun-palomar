@@ -1,0 +1,187 @@
+
+\documentclass[english,11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[BoldFont=lmsans10-bold.otf]
+\usepackage[american]{babel}
+\usepackage{amsmath,amssymb,amsthm,microtype,parskip}
+\usepackage{booktabs}
+\usepackage{xcolor,xurl,hyperref,bookmark,needspace}
+\usepackage{fancyhdr}
+\setlength{\emergencystretch}{3em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Bipartization and triangle packing}
+\fancyhead[R]{\small Preprint v1.0}
+\fancyfoot[C]{\thepage}
+\definecolor{linkink}{RGB}{31,76,102}
+\hypersetup{pdflang=en-US,colorlinks=true,urlcolor=linkink,linkcolor=linkink,pdftitle={An explicit bipartization bound in terms of triangle packing},pdfauthor={Juan Pablo Traverso Gianini}}
+\urlstyle{same}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{An explicit bipartization bound in terms of triangle packing}
+\author{Juan Pablo Traverso Gianini\\\small Independent researcher, Santiago, Chile\\\small\href{mailto:jtraverso@gmail.com}{jtraverso@gmail.com}\quad\href{https://orcid.org/0009-0003-6068-4096}{ORCID 0009-0003-6068-4096}}
+\date{Preprint v1.0 \enspace·\enspace December 20, 2026}
+\begin{document}
+\raggedbottom\maketitle
+
+\begin{abstract}
+Let \(J\) be a finite simple graph on \(n\ge 1{,}153\) vertices, and let \(r\) be the maximum number of edge-disjoint triangles in \(J\). We prove that if \(2|E(J)|\ge\binom n2+2r+1\), then deleting at most \(2r\) edges makes \(J\) bipartite. The proof uses descending induction on the order and exact rational inequalities on induced graphs sampled at nine positions. As a corollary, Tuza's inequality holds for split graphs whose specified clique has at least \(1{,}153\) vertices. The numerical cutoff is supported by a written proof and exact certificates.
+\end{abstract}
+
+\section{The bipartization bound}
+
+Let \(\nu_3(J)\) denote the maximum size of an edge-disjoint triangle packing in a finite simple graph \(J\), and let \(\tau_3(J)\) be the minimum number of edges that meet all its triangles. Tuza conjectured that \(\tau_3(J)\le 2\nu_3(J)\) for every \(J\) \cite{tuza}. We consider the cost \(b(J)\) of deleting edges to make \(J\) bipartite. Equivalently, \(b(J)\) is the minimum number of internal edges over all bipartitions of \(V(J)\). Each such deletion meets every odd cycle.
+
+\begin{theorem}\label{thm:cut}
+Let \(J\) be a finite simple graph on \(n\ge 1{,}153\) vertices. Write \(e=|E(J)|\) and \(r=\nu_3(J)\). If
+\begin{equation}\label{eq:density}
+2e\ge\binom n2+2r+1,
+\end{equation}
+then \(b(J)\le 2r\).
+\end{theorem}
+
+The asymptotic form of Theorem~\ref{thm:cut} appeared as Theorem~1a of the earlier draft on split graphs \cite{paperone}. That work established a reference cutoff bounded by a tower of twos of height \(58\), and gave a written improvement to height \(19\). Making the sampling and rounding bounds explicit gave \(2^{46}\). Subsequent quantitative estimates, packings on pairwise balanced collections of blocks, and descending induction brought the cutoff to \(1{,}656\) in the next draft \cite{papertwo}. The proof archive \cite{proof} records the subsequent descent and the final step from \(1{,}167\) to \(1{,}153\).
+
+Hicks \cite[Theorem~1]{hicks} gives a computer-assisted argument for Tuza's inequality on all finite split graphs. We discuss the role of our cut-lifting method in his argument after Lemma~\ref{lem:transfer}. Theorem~\ref{thm:cut} concerns any \(J\) satisfying \eqref{eq:density}.
+
+\section{Descending from a known order}
+
+Call \(J\) a counterexample if it satisfies \eqref{eq:density} and \(b(J)\ge 2r+1\). In the final step we use the preceding certificate for all orders \(n\ge1{,}167\) \cite{proof}, so a counterexample of maximal order would have \(1{,}153\le n\le1{,}166\).
+
+Let \(U\) be an independent set in \(J\) of maximum size \(\alpha(J)\). Add one vertex adjacent exactly to \(U\) to form \(J^+\). The vertex creates no triangle, so \(\nu_3(J^+)=r\). Any cut of \(J^+\) restricts to a cut of \(J\), so \(b(J^+)\ge b(J)\). The larger graph must therefore fail the density hypothesis. Counting its edges and using integrality, we obtain
+\begin{equation}\label{eq:order}
+e-r\le \left\lfloor\frac{n(n+1)}4\right\rfloor-\alpha(J).
+\end{equation}
+The bound \eqref{eq:order} uses the maximality of the counterexample's order. The final certificate uses it together with the earlier finite cut and packing estimates.
+
+Put \(y=r/n^2\) and \(p=2e/n^2\). The archived low-density proof applies when \(y\le 33/1000\); its order range starts at \(896\). For the remaining range, the finite restrictions on \(n,e,r,\alpha(J)\) yield the polygons used in the certificate, with \(y\le112987/1357225\). The exact domain derivation is given in the proof archive under \nolinkurl{resultado1153/TEOREMA-1153.md} and \nolinkurl{resultado1153/fuentes-minimas/dominio_exacto.py}. The order ceiling and the packing-density ceiling are used only on the counterexample domain.
+
+\section{The nine-position certificates}
+
+Choose nine vertex labels independently and uniformly from \(V(J)\). The graph \(D\) on the nine positions has an edge whenever the corresponding two labels are adjacent in \(J\). Repeated labels are allowed. The two exact readers use the \(274{,}668\) isomorphism types on nine vertices. The proof uses inequalities whose expectations are nonpositive in a counterexample. In each band, a stored nonnegative combination has the form
+\begin{equation}\label{eq:affine}
+ \Phi(D;y,p)=A_D+B_Dy+C_Dp ,
+\end{equation}
+where the coefficients are rational. The subscript \(D\) is understood to include the band and its order bounds. The weights that combine the inequalities are distinct from weights on individual triangles in a fractional packing.
+
+\subsection{An integral packing inequality}
+
+For \(3\le s\le9\), let \(\mu_s\) be the expected packing number of \(J\) on \(s\) distinct uniformly sampled vertices. Restricting a maximum packing on a uniformly sampled nine-set to a uniformly chosen \(s\)-subset preserves each of its triangles with probability \((s)_3/(9)_3\), where \((s)_3=s(s-1)(s-2)\). Thus \(\mu_s\ge (s)_3\mu_9/(9)_3\).
+
+Let \(\mathcal B\) be a family of subsets of \(V(J)\) of size at most nine such that a pair of vertices belongs to at most one block. Randomly permute \(V(J)\) onto the blocks. Pack triangles inside each block and take the union. This gives
+\begin{equation}\label{eq:design}
+ r\ge \sum_{B\in\mathcal B}\mu_{|B|}
+ \ge \frac{\mu_9}{504}\sum_{B\in\mathcal B}(|B|)_3 .
+\end{equation}
+Blocks of size at most two contribute zero. The same inequality holds after averaging over the choice of block family. The exact design tables use \eqref{eq:design} and the collision correction from the earlier draft \cite[Section 4]{papertwo} to pass from distinct vertices to independent labels. In the final window, restrictions and mixtures of designs use the same mixture for every type at a given order. The design inputs of block size nine are justified by the existence results cataloged by Abel, Bluskov, and Greig \cite[Section 9 and Table 2]{designs}.
+
+\subsection{The other inequalities}
+
+The edge-density identity is \(\mathbb E[e(D)/36-p]=0\). The cut inequalities use the cost of bipartitions constructed from sampled vertices and the assumption \(b(J)\ge2r+1\). A conditional-square term enters with a minus sign. Conditional on its fixed labels, the two independently sampled extensions have a product whose expectation is the square of a conditional mean.
+
+The fractional packing rows use weights assigned to triangles of the sample. A typical eight-position assignment bounds the load of a sample edge by a capacity depending only on the other six positions. It bounds a triangle's weight by a cap depending only on the other five. In the physical graph, averaging over the free positions gives feasible edge loads after division by the expected capacity. A cap on each physical triangle permits a certified rounding factor for the resulting packing. The local inequalities, normalization, and transfer are described in the earlier draft \cite[Section 4]{papertwo}. The proof archive specifies the particular profiles, their mixtures, and the rounding inputs used in each of the fourteen final certificates.
+
+\subsection{Checking the final window}
+
+For a fixed type \(D\), the minimum of \eqref{eq:affine} on a polygon is attained at a vertex. Hence it suffices to check all type and vertex pairs in each band. Both readers report the minimum over types at each vertex and compare the resulting fractions. The sign test is strict. Since every actual \((y,p)\) lies in an accepted polygon, its sample would have \(\mathbb E\Phi(D;y,p)>0\), contradicting the expectation bounds.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The fourteen certificates for orders \(1{,}153\) to \(1{,}166\). The last column gives the approximate minimum over the vertices in that row. The sign tests use exact fractions.}
+\label{tab:certs}
+\begin{tabular}{llrr}
+\toprule
+Interval of \(y\) & Restriction on \(p\) & Vertices & Minimum \\
+\midrule
+\([.033,.050]\) & \([.56,.60]\) & 9 & \(5.9991\cdot10^{-7}\)\\
+\([.033,.050]\) & \([.60,.63]\) & 5 & \(5.9999\cdot10^{-7}\)\\
+\([.050,.056]\) & \([.56,.60]\) & 4 & \(2.3415\cdot10^{-5}\)\\
+\([.050,.056]\) & \([.60,.63]\) & 9 & \(8.8368\cdot10^{-6}\)\\
+\([.056,.059]\) & \([.60,.63]\) & 10 & \(3.5626\cdot10^{-6}\)\\
+\([.059,.062]\) & \([.60,.63]\) & 13 & \(5.9951\cdot10^{-7}\)\\
+\([.062,.068]\) & Full polygon & 11 & \(5.9844\cdot10^{-7}\)\\
+\([.068,.07575]\) & Full polygon & 14 & \(4.3036\cdot10^{-7}\)\\
+\([.07575,.078]\) & Full polygon & 13 & \(5.8220\cdot10^{-7}\)\\
+\([.078,.0795]\) & Full polygon & 7 & \(5.4620\cdot10^{-7}\)\\
+\([.0795,.081]\) & Full polygon & 6 & \(4.9421\cdot10^{-7}\)\\
+\([.081,.08175]\) & Full polygon & 10 & \(5.9215\cdot10^{-7}\)\\
+\([.08175,.0825]\) & Full polygon & 10 & \(4.9182\cdot10^{-7}\)\\
+\([.0825,112987/1357225]\) & Full polygon & 19 & \(5.0271\cdot10^{-8}\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The domain checks include the boundary of each band and the join with the low-density range. The coverage records account for \(945{,}796\) admissible residual parameter pairs in the final window. The two readers agree at all \(140\) vertices after \(38{,}453{,}520\) type comparisons per reader. Thus the proof excludes the maximal-order counterexample. The inherited bound covers the remaining orders above the window, which completes the proof of Theorem~\ref{thm:cut}.
+
+\Needspace{8\baselineskip}
+\section{Application to split graphs}
+
+\begin{lemma}[Lifting a cut from the clique]\label{lem:transfer}
+Let \(G\) have a split partition \(K\sqcup I\), where \(K\) is a clique and \(I\) is independent. Take a maximum packing of triangles that meet \(I\), let \(h\) be its size, and let \(J\) be the graph left on \(K\) after deleting its bases. Then
+\[
+\nu_3(G)\ge h+\nu_3(J),
+\qquad
+\tau_3(G)\le 2h+b(J).
+\]
+\end{lemma}
+
+\begin{proof}
+A packing in \(J\) can be added to the \(h\) exterior triangles. For the cover, take a cut attaining \(b(J)\), and buy its internal edges and the \(h\) deleted bases. These meet all triangles in the clique. At a host \(x\in I\), the remaining bases form a bipartite graph on the neighbors of \(x\). Its matching number is at most the number of triangles assigned to \(x\) in the selected packing. A larger matching would replace those triangles and enlarge the packing. By Kőnig's theorem, the remaining triangles at \(x\) can be met by at most that many spokes. Summing over \(I\) costs at most \(h\) additional edges.
+\end{proof}
+
+Lemma~\ref{lem:transfer} appeared in the asymptotic draft \cite[Lemma~4]{paperone} and the explicit-bound draft \cite[Section~2]{papertwo}. Hicks subsequently used this reduction as the starting point for his argument for all finite split graphs \cite[Section~1]{hicks}, where he credits Section~2 of the explicit-bound draft. His argument uses a forest to vary the maximum exterior packing and thereby choose the residual.
+
+\begin{corollary}\label{cor:split}
+Let \(G\) be a finite simple graph with a specified split partition \(V(G)=K\sqcup I\), with \(K\) a clique and \(I\) independent. If \(|K|\ge1{,}153\), then \(\tau_3(G)\le2\nu_3(G)\).
+\end{corollary}
+
+\begin{proof}
+Use the notation of Lemma~\ref{lem:transfer} and put \(q=\binom{|K|}{2}\) and \(r=\nu_3(J)\). If \(q\le2(h+r)\), the clique edges cover all triangles at the required cost. Otherwise \(q\ge2(h+r)+1\). Since \(e(J)=q-h\), this gives \(2e(J)\ge q+2r+1\). Theorem~\ref{thm:cut} gives \(b(J)\le2r\), and Lemma~\ref{lem:transfer} yields \(\tau_3(G)\le2(h+r)\le2\nu_3(G)\).
+\end{proof}
+
+\section{Proof materials and formal verification}
+
+The public proof ledger \cite{proof} links the fourteen rational certificates, the coverage tables, the recorded outputs of both readers, and the Certo audit. The Certo checks start with the archived rational margins. They check positivity at the \(140\) vertices separately from the programs producing those margins. A standard-library reader checks the archived records, their digests, and the coverage. The physical reconstruction builds the sample-type, design, and pricing tables and runs both readers with the historical inputs listed in the archive manifest. The manifest identifies the input whose public distribution is pending. The archived-record check can be run with the public bundle.
+
+The Palomar entry \cite{paperone} records the eventual residual-cut assertion, eventual split-graph Tuza, and the reference cutoff bounded by a tower of height \(58\). Its Lean package also contains the cut-to-cover transfer used in Corollary~\ref{cor:split}. The proof of the cutoff \(1{,}153\) uses the written arguments and the rational certificates. Its complete Lean verification remains open.
+
+\section*{Acknowledgments}
+The author is deeply grateful to his wife María Paz and his children Lucas, Juan Cristóbal, Francisca, Raimundo and Benjamín for their love, patience and support.
+
+\section*{Use of artificial intelligence and computational tools}
+Claude, by Anthropic, and ChatGPT/Codex, by OpenAI, were used to explore and check arguments and to prepare the manuscript.
+
+The author remains responsible for the arguments, citations, code and presentation. No AI system is listed as an author.
+
+\begin{thebibliography}{9}
+\bibitem{tuza}
+Z.~Tuza, A conjecture on triangles of graphs, \emph{Graphs and Combinatorics} \textbf{6} (1990), 373--380.
+\href{https://doi.org/10.1007/BF01787705}{doi:10.1007/BF01787705}.
+
+\bibitem{paperone}
+J.~P. Traverso Gianini, \emph{Tuza's conjecture for split graphs with a sufficiently large clique part}, research draft v0.4, December 3, 2026.
+\href{https://github.com/jtraverso/tuza-norin-sun-palomar/blob/5750fc5303e03bace6719508802949acb113e406/manuscript/tuza-split-draft.md}{Historical manuscript}.
+\href{https://delphi.science/r/palomar/PALOMAR-2026-12-04-000062}{Palomar record PALOMAR-2026-12-04-000062}.
+
+\bibitem{papertwo}
+J.~P. Traverso Gianini, \emph{An explicit bound for Tuza's conjecture on split graphs}, research draft v0.2, 2026.
+\href{https://github.com/jtraverso/tuza-norin-sun-palomar/blob/ff6cb41ea764a0e308badfa88495d7c4a1aa6f5c/manuscript/explicit-bound/README.md}{Historical manuscript}.
+
+\bibitem{proof}
+J.~P. Traverso Gianini, \emph{Split-graph Tuza at clique order \(1{,}153\)}, public proof snapshot, December 13, 2026.
+\href{https://github.com/jtraverso/tuza-norin-sun-palomar/blob/ff6cb41ea764a0e308badfa88495d7c4a1aa6f5c/ongoing-investigation/tuza-1153/README.md}{Proof ledger and certificates}.
+
+\bibitem{hicks}
+T.~Hicks, \emph{Tuza's Conjecture for Split Graphs}, Hexagon preprint, December 17, 2026.
+\href{https://hexagonmath.org/2612.03200v1}{hexagon:2612.03200v1}.
+
+\bibitem{designs}
+R.~J.~R. Abel, I.~Bluskov and M.~Greig, Balanced incomplete block designs with block size 9: Part III, \emph{Australasian Journal of Combinatorics} \textbf{30} (2004), 57--73.
+\href{https://ajc.maths.uq.edu.au/pdf/30/ajc_v30_p057.pdf}{Journal PDF}.
+\end{thebibliography}
+\end{document}
+
+

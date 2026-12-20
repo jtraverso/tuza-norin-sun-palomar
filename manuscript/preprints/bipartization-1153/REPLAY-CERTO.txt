@@ -1,0 +1,16 @@
+c07-1: 9 archived vertex margins verified
+c07-2: 5 archived vertex margins verified
+c09a-1: 4 archived vertex margins verified
+c09a-2: 9 archived vertex margins verified
+c09b-2: 10 archived vertex margins verified
+c09-062: 13 archived vertex margins verified
+068: 11 archived vertex margins verified
+7575: 14 archived vertex margins verified
+01: 13 archived vertex margins verified
+02a: 7 archived vertex margins verified
+02b: 6 archived vertex margins verified
+03a: 10 archived vertex margins verified
+03b: 10 archived vertex margins verified
+04: 19 archived vertex margins verified
+PASS: 14 Certo certificates, 140 vertex margins, lower bound 1/20000000
+certo 0.40.0  (commit df0ec25, clean tree, built 2026-11-12, certificate schema 5)
